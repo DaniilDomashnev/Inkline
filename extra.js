@@ -52,7 +52,7 @@ function setImg(key,el){const f=el.files[0];if(!f)return;const b=B,im=new Image,
 half=front=>{const own=front?B.cover:B.back,src=own||(front?'':B.cover),img=src?`<img class="bg" src="${src}" style="${own?'':'filter:brightness(.25) blur(2px)'}">`:'',sh='text-shadow:0 0 6px #000',box=x=>`<div class="half" style="background:${B.color}">${img}${x}</div>`;
  if(front)return box(B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;${sh}">${esc(B.author)}</div><div style="top:40mm;font-size:34pt;line-height:1.15;font-weight:bold;${sh}">${esc(B.title)}</div>`:'');
  return box((B.backText?`<div style="top:30mm;font-size:12pt;line-height:1.5;${sh}">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'')+(B.backSign?`<div style="bottom:16mm;font-size:10pt;${sh}">${esc(B.author)} · ${esc(B.year)}</div>`:''))};
-const spineBody=s=>(B.spineImg?`<img src="${B.spineImg}" style="position:absolute;left:10mm;top:0;width:${s}mm;height:100%;object-fit:cover">`:'')+(B.spineNoText?'':`<span style="font-size:${Math.min(s*.65,7)}mm;text-shadow:0 0 4px #000">${esc(B.spineLabel||B.title+' · '+B.author)}</span>`);
+let spineBody=s=>(B.spineImg?`<img src="${B.spineImg}" style="position:absolute;left:10mm;top:0;width:${s}mm;height:100%;object-fit:cover">`:'')+(B.spineNoText?'':`<span style="font-size:${Math.min(s*.65,7)}mm;text-shadow:0 0 4px #000">${esc(B.spineLabel||B.title+' · '+B.author)}</span>`);
 spine=s=>`<div class="spine" style="left:25mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div>`+[35,35+s].map(p=>`<i class="tick" style="left:${p}mm;top:0"></i><i class="tick" style="left:${p}mm;bottom:0"></i>`).join('');
 
 function drawCover(){const box=$('#cov');if(!box)return;const s=B.spine||8;
@@ -69,6 +69,72 @@ const designBase=designTab;designTab=()=>{designBase();
  <label>Толщина, мм (0 — посчитать при печати)</label><input type="number" min="0" max="60" value="${B.spine}" onchange="B.spine=+this.value||0;save();drawCover()">`;
  drawCover()};
 
+/* стекло и перетаскиваемый ползунок нижней панели */
+document.head.appendChild(document.createElement('style')).textContent=`@media(max-width:860px){
+.tabbar{touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,255,255,.12))!important;-webkit-backdrop-filter:blur(12px) saturate(220%) brightness(1.08)!important;backdrop-filter:blur(12px) saturate(220%) brightness(1.08)!important;box-shadow:0 12px 36px rgba(0,0,0,.22),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.5),inset 0 0 18px rgba(255,255,255,.25)!important}
+[data-theme=dark] .tabbar{background:linear-gradient(160deg,rgba(90,90,98,.45),rgba(30,30,34,.3))!important;box-shadow:0 12px 36px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.35),inset 0 0 18px rgba(255,255,255,.06)!important}
+.tabbar button{position:relative;z-index:1;background:none!important;transform:none!important}
+.pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:26px;background:rgba(120,120,128,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .2s;pointer-events:none}
+.tabbar.drag .pill{transition:none;scale:1.08 1.18;background:rgba(255,255,255,.35)}}`;
+function glassBar(){const bar=$('.tabbar');if(!bar||bar.querySelector('.pill'))return;const pill=document.createElement('i');pill.className='pill';bar.prepend(pill);
+ const btns=[...bar.querySelectorAll('button')],put=(x,w)=>{pill.style.width=w+'px';pill.style.transform=`translateX(${x}px)`},rest=()=>{const b=bar.querySelector('button.on');pill.hidden=!b;if(b)put(b.offsetLeft,b.offsetWidth)};
+ requestAnimationFrame(rest);let start=null,drag=false,target;
+ bar.onpointerdown=e=>{start=e.clientX;drag=false};
+ bar.onpointermove=e=>{if(start===null||(!drag&&Math.abs(e.clientX-start)<8))return;if(!drag){drag=true;bar.setPointerCapture(e.pointerId);bar.classList.add('drag');pill.hidden=false}
+  const r=bar.getBoundingClientRect(),w=btns[0].offsetWidth,x=Math.max(6,Math.min(r.width-w-6,e.clientX-r.left-w/2));put(x,w);target=btns.reduce((a,b)=>Math.abs(b.offsetLeft-x)<Math.abs(a.offsetLeft-x)?b:a)};
+ bar.onpointerup=bar.onpointercancel=e=>{start=null;if(!drag)return;bar.classList.remove('drag');if(e.type=='pointerup')target.click();rest()}}
+
+/* подгонка картинок обложки */
+const FX={z:[1,1,3,.05,'Увеличение'],x:[50,0,100,1,'Сдвиг по горизонтали'],y:[50,0,100,1,'Сдвиг по вертикали'],dim:[0,0,.9,.05,'Затемнение'],op:[1,.1,1,.05,'Непрозрачность'],blur:[0,0,8,.5,'Размытие']};
+const fx=side=>{const s=B.fx?.[side]||{},o={fit:s.fit=='contain'?'contain':'cover'};for(const[k,[d,min,max]]of Object.entries(FX))o[k]=Math.max(min,Math.min(max,isFinite(s[k])?+s[k]:d));return o};
+const normFx=norm;norm=b=>Object.assign(normFx(b),{fx:JSON.parse(JSON.stringify(b.fx||{})),titleSize:+b.titleSize||34,titleY:+b.titleY||40,textColor:/^#[0-9a-f]{6}$/i.test(b.textColor)?b.textColor:'#eeeeee'});
+const pic=(src,side,pos='left:0;top:0;width:100%;height:100%')=>{const f=fx(side);return`<span style="position:absolute;overflow:hidden;${pos}"><img src="${src}" style="width:100%;height:100%;object-fit:${f.fit};object-position:${f.x}% ${f.y}%;transform:scale(${f.z});transform-origin:${f.x}% ${f.y}%;opacity:${f.op};filter:blur(${f.blur}mm)"><i style="position:absolute;inset:0;background:rgba(0,0,0,${f.dim})"></i></span>`};
+function setFx(side,k,v){B.fx={...B.fx,[side]:{...fx(side),[k]:v}};later();drawCover()}
+half=front=>{const own=front?B.cover:B.back,src=own||(front?'':B.cover),sh='text-shadow:0 0 6px rgba(0,0,0,.8)',
+ img=!src?'':own?pic(src,front?'cover':'back'):`<img class="bg" src="${src}" style="filter:brightness(.25) blur(2px)">`,box=t=>`<div class="half" style="background:${B.color};color:${B.textColor}">${img}${t}</div>`;
+ if(front)return box(B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;${sh}">${esc(B.author)}</div><div style="top:${B.titleY}mm;font-size:${B.titleSize}pt;line-height:1.15;font-weight:bold;${sh}">${esc(B.title)}</div>`:'');
+ return box((B.backText?`<div style="top:30mm;font-size:12pt;line-height:1.5;${sh}">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'')+(B.backSign?`<div style="bottom:16mm;font-size:10pt;${sh}">${esc(B.author)} · ${esc(B.year)}</div>`:''))};
+const spineFx=spineBody;spineBody=s=>(B.spineImg?pic(B.spineImg,'spine',`left:10mm;top:0;width:${s}mm;height:100%`):'')+(B.spineNoText?'':`<span style="font-size:${Math.min(s*.65,7)}mm;color:${B.textColor};text-shadow:0 0 4px #000">${esc(B.spineLabel||B.title+' · '+B.author)}</span>`);
+/* JPG передней стороны с теми же настройками */
+coverCanvas=async()=>{const c=document.createElement('canvas');c.width=1600;c.height=2560;const x=c.getContext('2d'),f=fx('cover'),px=1600/148.5;x.fillStyle=B.color;x.fillRect(0,0,1600,2560);
+ if(B.cover){const i=new Image;i.src=B.cover;await i.decode();const k=Math[f.fit=='contain'?'min':'max'](1600/i.width,2560/i.height)*f.z;x.globalAlpha=f.op;x.filter=`blur(${f.blur*px}px)`;x.drawImage(i,(1600-i.width*k)*f.x/100,(2560-i.height*k)*f.y/100,i.width*k,i.height*k);x.globalAlpha=1;x.filter='none';x.fillStyle=`rgba(0,0,0,${f.dim})`;x.fillRect(0,0,1600,2560)}
+ if(B.coverText||!B.cover){x.textAlign='center';x.fillStyle=B.textColor;x.shadowColor='#000';x.shadowBlur=20;x.font='70px Georgia,serif';x.fillText(B.author,800,220,1400);const size=B.titleSize*4.7;x.font=`bold ${size}px Georgia,serif`;let line='',y=B.titleY*px+size;
+  for(const w of B.title.split(' ')){if(line&&x.measureText(line+' '+w).width>1400){x.fillText(line,800,y,1450);y+=size*1.18;line=w}else line=line?line+' '+w:w}x.fillText(line,800,y,1450)}return c};
+const designFx=designTab;designTab=()=>{designFx();const range=(v,min,max,step,t,fn)=>`<label>${t}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="${fn}" style="padding:0">`;
+ const panel=(side,t)=>{const f=fx(side);return`<details style="margin-top:10px"><summary>Подогнать: ${t}</summary><label><input type="checkbox" ${f.fit=='contain'?'checked':''} onchange="setFx('${side}','fit',this.checked?'contain':'cover')"> Вписать целиком, без обрезки</label>${Object.entries(FX).map(([k,[,min,max,step,n]])=>range(f[k],min,max,step,n,`setFx('${side}','${k}',+this.value)`)).join('')}</details>`};
+ $('#tab .cols').children[1].insertAdjacentHTML('beforeend',[['cover','передняя сторона',B.cover],['back','задняя сторона',B.back],['spine','корешок',B.spineImg]].map(([s,t,img])=>img?panel(s,t):'').join('')+
+  `<h2>Текст на обложке</h2><input type="color" value="${B.textColor}" style="height:44px;padding:4px" oninput="B.textColor=this.value;later();drawCover()">`+range(B.titleSize,18,56,1,'Размер названия','B.titleSize=+this.value;later();drawCover()')+range(B.titleY,25,170,1,'Высота названия от верха','B.titleY=+this.value;later();drawCover()'))};
+
+/* синхронизация через секретный gist на GitHub */
+const SYNC_FILE='inkline-sync.json';let cfg,syncing=false,syncNote='';
+const kv=()=>db.transaction('kv','readwrite').objectStore('kv');
+const pack=b=>({...norm(b),history:undefined,chapters:norm(b).chapters.map(c=>({...c,history:[]})),opened:0});
+const hash=b=>{let h=5381;for(const ch of JSON.stringify(pack(b)))h=(h*33^ch.charCodeAt(0))>>>0;return h};
+async function gh(path,method='GET',body){const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status==401?'токен не подходит':'GitHub ответил '+r.status);return r.json()}
+/* местная история глав не теряется, а заменённый текст уходит в неё */
+function takeRemote(local,remote){const n=norm(remote);n.opened=local?.opened||0;local?.chapters.forEach((c,i)=>{const d=n.chapters[i];if(!d)return;d.history=c.history;if(c.text!==d.text)d.history=[{t:Date.now(),text:c.text},...c.history].slice(0,10)});return n}
+function merge(remote){const R=new Map(remote.map(b=>[b.id,norm(b)])),L=new Map(S.books.map(b=>[b.id,b])),out=[],base=cfg.base||{};let changed=false;
+ for(const id of new Set([...L.keys(),...R.keys()])){const l=L.get(id),r=R.get(id),a=base[id],hl=l&&hash(l),hr=r&&hash(r);
+  if(l&&r){if(hl==hr||hr==a)out.push(l);else if(hl==a){out.push(takeRemote(l,r));changed=true}else{const c=takeRemote(null,r);c.id=uid();c.title+=' (с другого устройства)';out.push(l,c);changed=true}}
+  else if(l){if(hl!==a)out.push(l);else changed=true}
+  else if(hr!==a){out.push(takeRemote(null,r));changed=true}}
+ S.books=out;return changed}
+async function sync(manual){if(!cfg?.token||syncing)return;syncing=true;
+ try{if(!cfg.gist){let found;for(let p=1;p<6&&!found;p++){const l=await gh('/gists?per_page=100&page='+p);found=l.find(g=>g.files[SYNC_FILE]);if(l.length<100)break}
+    cfg.gist=(found||await gh('/gists','POST',{description:'Inkline: мои книги',public:false,files:{[SYNC_FILE]:{content:'[]'}}})).id;cfg.base={}}
+  const f=(await gh('/gists/'+cfg.gist)).files[SYNC_FILE],text=f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content,remote=JSON.parse(text);
+  const changed=merge(remote),send=JSON.stringify(S.books.map(pack)),base=Object.fromEntries(S.books.map(b=>[b.id,hash(b)]));
+  if(send!==text)await gh('/gists/'+cfg.gist,'PATCH',{files:{[SYNC_FILE]:{content:send}}});
+  cfg.base=base;kv().put(cfg,'sync');saveLocal();syncNote='Синхронизировано в '+new Date().toLocaleTimeString('ru');
+  if(changed){if(B){B=S.books.find(b=>b.id==B.id);if(!B)return go('home');ci=Math.min(ci,B.chapters.length-1)}render()}else if(manual)render()}
+ catch(e){syncNote='Не получилось: '+e.message;if(manual)render()}finally{syncing=false}}
+const saveLocal=save;let syncTimer;save=function(){saveLocal.apply(this,arguments);clearTimeout(syncTimer);syncTimer=setTimeout(sync,15000)};
+document.addEventListener('visibilitychange',()=>sync());
+function connect(){const token=$('#tok').value.trim();if(!token)return;cfg={token,base:{}};kv().put(cfg,'sync');syncNote='Подключаюсь…';render();sync(true)}
+function disconnect(){cfg=null;kv().delete('sync');syncNote='';render()}
+function syncCard(){if(view!='home'||$('#sync'))return;$('main')?.insertAdjacentHTML('beforeend',`<div class="card" id="sync" style="margin-top:16px"><b>ПК и телефон</b>${cfg?`<p class="mut">${esc(syncNote||'Подключено')}</p><div class="row"><button class="pri" onclick="sync(true)">Синхронизировать</button><button onclick="disconnect()">Отключить</button></div>`:`<p class="mut">Книги будут храниться в секретном gist на твоём GitHub. Создай токен только с правом «gist» и вставь его на обоих устройствах.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Inkline" target="_blank" rel="noopener">Создать токен ›</a></p><input id="tok" type="password" placeholder="ghp_…"><button style="margin-top:8px" onclick="connect()">Подключить</button>`}</div>`)}
+const renderSync=render;render=function(){renderSync();syncCard();glassBar()};
+
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
-load().then(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,50));if(db){file=await get(db,'file');if(file){await writeFile();render()}}});
+load().then(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,50));if(db){cfg=await get(db,'sync');render();await sync();file=await get(db,'file');if(file){await writeFile();render()}}});
