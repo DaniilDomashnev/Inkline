@@ -55,20 +55,6 @@ half=front=>{const own=front?B.cover:B.back,src=own||(front?'':B.cover),img=src?
 let spineBody=s=>(B.spineImg?`<img src="${B.spineImg}" style="position:absolute;left:10mm;top:0;width:${s}mm;height:100%;object-fit:cover">`:'')+(B.spineNoText?'':`<span style="font-size:${Math.min(s*.65,7)}mm;text-shadow:0 0 4px #000">${esc(B.spineLabel||B.title+' · '+B.author)}</span>`);
 spine=s=>`<div class="spine" style="left:25mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div>`+[35,35+s].map(p=>`<i class="tick" style="left:${p}mm;top:0"></i><i class="tick" style="left:${p}mm;bottom:0"></i>`).join('');
 
-function drawCover(){const box=$('#cov');if(!box)return;const s=B.spine||8;
- box.innerHTML=`<div style="display:flex;width:max-content">${half(false)}<div style="position:relative;width:${s}mm;height:209.6mm;overflow:hidden"><div class="spine" style="left:-10mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div></div>${half(true)}</div>`;
- const d=box.firstChild;d.style.zoom=Math.min(1,box.clientWidth/d.offsetWidth)}
-const designBase=designTab;designTab=()=>{designBase();
- const file=(k,t)=>`<label>${t}</label><input type="file" accept="image/png,image/jpeg" onchange="setImg('${k}',this)">${B[k]?`<button style="margin-top:6px" onclick="B.${k}='';save();render()">Убрать картинку</button>`:''}`,
- check=(k,t,inv)=>`<label><input type="checkbox" ${B[k]!=!!inv?'checked':''} onchange="B.${k}=this.checked!=${!!inv};save();drawCover()"> ${t}</label>`;
- const card=$('#tab .cols').children[1];
- card.innerHTML=`<h2>Обложка</h2><div id="cov"></div><label>Цвет фона</label><input type="color" value="${B.color}" style="height:44px;padding:4px" oninput="B.color=this.value;later();drawCover()">
- <h2>Передняя сторона</h2>${file('cover','Своя картинка (для печати А5 лучше 1748×2480)')}${check('coverText','Писать название и автора поверх')}
- <h2>Задняя сторона</h2>${file('back','Своя картинка')}<label>Описание</label><textarea rows="7" oninput="B.about=this.value;later();drawCover()">${esc(B.about)}</textarea>${check('backText','Показывать описание')}${check('backSign','Показывать автора и год')}
- <h2>Корешок</h2>${file('spineImg','Своя картинка')}<label>Надпись (пусто — название и автор)</label><input value="${esc(B.spineLabel)}" oninput="B.spineLabel=this.value;later();drawCover()">${check('spineNoText','Писать надпись',true)}
- <label>Толщина, мм (0 — посчитать при печати)</label><input type="number" min="0" max="60" value="${B.spine}" onchange="B.spine=+this.value||0;save();drawCover()">`;
- drawCover()};
-
 /* стекло и перетаскиваемый ползунок нижней панели */
 document.head.appendChild(document.createElement('style')).textContent=`@media(max-width:860px){
 .tabbar{touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,255,255,.12))!important;-webkit-backdrop-filter:blur(12px) saturate(220%) brightness(1.08)!important;backdrop-filter:blur(12px) saturate(220%) brightness(1.08)!important;box-shadow:0 12px 36px rgba(0,0,0,.22),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(255,255,255,.5),inset 0 0 18px rgba(255,255,255,.25)!important}
@@ -100,10 +86,33 @@ coverCanvas=async()=>{const c=document.createElement('canvas');c.width=1600;c.he
  if(B.cover){const i=new Image;i.src=B.cover;await i.decode();const k=Math[f.fit=='contain'?'min':'max'](1600/i.width,2560/i.height)*f.z;x.globalAlpha=f.op;x.filter=`blur(${f.blur*px}px)`;x.drawImage(i,(1600-i.width*k)*f.x/100,(2560-i.height*k)*f.y/100,i.width*k,i.height*k);x.globalAlpha=1;x.filter='none';x.fillStyle=`rgba(0,0,0,${f.dim})`;x.fillRect(0,0,1600,2560)}
  if(B.coverText||!B.cover){x.textAlign='center';x.fillStyle=B.textColor;x.shadowColor='#000';x.shadowBlur=20;x.font='70px Georgia,serif';x.fillText(B.author,800,220,1400);const size=B.titleSize*4.7;x.font=`bold ${size}px Georgia,serif`;let line='',y=B.titleY*px+size;
   for(const w of B.title.split(' ')){if(line&&x.measureText(line+' '+w).width>1400){x.fillText(line,800,y,1450);y+=size*1.18;line=w}else line=line?line+' '+w:w}x.fillText(line,800,y,1450)}return c};
-const designFx=designTab;designTab=()=>{designFx();const range=(v,min,max,step,t,fn)=>`<label>${t}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="${fn}" style="padding:0">`;
- const panel=(side,t)=>{const f=fx(side);return`<details style="margin-top:10px"><summary>Подогнать: ${t}</summary><label><input type="checkbox" ${f.fit=='contain'?'checked':''} onchange="setFx('${side}','fit',this.checked?'contain':'cover')"> Вписать целиком, без обрезки</label>${Object.entries(FX).map(([k,[,min,max,step,n]])=>range(f[k],min,max,step,n,`setFx('${side}','${k}',+this.value)`)).join('')}</details>`};
- $('#tab .cols').children[1].insertAdjacentHTML('beforeend',[['cover','передняя сторона',B.cover],['back','задняя сторона',B.back],['spine','корешок',B.spineImg]].map(([s,t,img])=>img?panel(s,t):'').join('')+
-  `<h2>Текст на обложке</h2><input type="color" value="${B.textColor}" style="height:44px;padding:4px" oninput="B.textColor=this.value;later();drawCover()">`+range(B.titleSize,18,56,1,'Размер названия','B.titleSize=+this.value;later();drawCover()')+range(B.titleY,25,170,1,'Высота названия от верха','B.titleY=+this.value;later();drawCover()'))};
+/* оформление: обложка всегда на виду, настройки по вкладкам */
+let part='cover',side='front';
+document.head.appendChild(document.createElement('style')).textContent=`.dz{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.dz-view{position:sticky;top:16px;height:calc(100vh - 160px);min-height:360px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--card);border-radius:22px;padding:16px}
+.dz .seg2{display:flex;gap:4px;background:var(--fill);border-radius:14px;padding:4px;margin-bottom:8px}.seg2 button{flex:1;border:0;background:none;padding:8px 4px;font-size:13px}.seg2 button.on{background:var(--ink);color:var(--paper)}
+.dz input[type=color]{width:64px;height:40px;padding:4px;cursor:pointer}.dz input[type=range]{padding:0;accent-color:var(--ink)}.dz .pick-img{display:flex;gap:8px;margin-top:12px}.pick-img label{flex:1;margin:0;text-align:center;color:var(--text)}
+@media(max-width:860px){.dz{display:block}.dz-view{top:0;z-index:6;height:36vh;min-height:0;margin-bottom:10px}}`;
+function drawCover(){const box=$('#cov');if(!box)return;const s=B.spine||8,
+ sp=`<div style="position:relative;width:${s}mm;height:209.6mm;overflow:hidden;flex:none"><div class="spine" style="left:-10mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div></div>`;
+ box.innerHTML=`<div style="display:flex;width:max-content;box-shadow:0 8px 30px rgba(0,0,0,.35)">${side=='front'?half(true):side=='back'?half(false):side=='spine'?sp:half(false)+sp+half(true)}</div>`;
+ const d=box.firstChild;d.style.zoom=Math.min(1.3,(box.clientWidth-32)/d.offsetWidth,(box.clientHeight-32)/d.offsetHeight)}
+const range=(v,min,max,step,t,fn)=>`<label>${t}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="${fn}">`;
+const check=(k,t,inv)=>`<label><input type="checkbox" ${B[k]!=!!inv?'checked':''} onchange="B.${k}=this.checked!=${!!inv};save();drawCover()"> ${t}</label>`;
+const imgTools=(key,fxName)=>{const f=fx(fxName);return`<div class="pick-img"><label class="btn">${B[key]?'Заменить картинку':'Выбрать картинку'}<input type="file" hidden accept="image/png,image/jpeg" onchange="setImg('${key}',this)"></label>${B[key]?`<button onclick="B.${key}='';save();render()">Убрать</button>`:''}</div>`+
+ (B[key]?`<label><input type="checkbox" ${f.fit=='contain'?'checked':''} onchange="setFx('${fxName}','fit',this.checked?'contain':'cover')"> Вписать целиком</label>`+Object.entries(FX).map(([k,[,min,max,step,n]])=>range(f[k],min,max,step,n,`setFx('${fxName}','${k}',+this.value)`)).join('')+`<button style="margin-top:10px" onclick="delete B.fx['${fxName}'];save();render()">Сбросить подгонку</button>`:'')};
+const tabs=(list,now,fn)=>`<div class="seg2">${list.map(([k,t])=>`<button class="${k==now?'on':''}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
+function setPart(v){part=v;render()}
+function setSide(v){side=v;render()}
+designTab=()=>{const top=tabs([['cover','Обложка'],['text','Титульный лист']],part,'setPart');
+ if(part=='text'){$('#tab').innerHTML=`<div class="dz" style="display:block;max-width:620px;margin:0 auto">${top}<div class="card">${field('title','Название')}${field('author','Автор')}${field('note','Пометка','Например: тестовый экземпляр')}${field('year','Год')}<label>Сколько слов планируешь в книге</label><input type="number" min="100" step="500" value="${B.goal}" onchange="B.goal=Math.max(1,+this.value||20000);save()">${area('preface','От автора','О чём ты думал, когда писал эту книгу')}</div></div>`;return}
+ const panels={front:()=>imgTools('cover','cover')+check('coverText','Писать название и автора поверх')+(B.coverText||!B.cover?range(B.titleSize,18,56,1,'Размер названия','B.titleSize=+this.value;later();drawCover()')+range(B.titleY,25,170,1,'Высота названия','B.titleY=+this.value;later();drawCover()'):''),
+  back:()=>imgTools('back','back')+`<label>Описание</label><textarea rows="8" oninput="B.about=this.value;later();drawCover()">${esc(B.about)}</textarea>`+check('backText','Показывать описание')+check('backSign','Показывать автора и год'),
+  spine:()=>imgTools('spineImg','spine')+`<label>Надпись (пусто — название и автор)</label><input value="${esc(B.spineLabel)}" oninput="B.spineLabel=this.value;later();drawCover()">`+check('spineNoText','Писать надпись',true)+`<label>Толщина, мм (0 — посчитать при печати)</label><input type="number" min="0" max="60" value="${B.spine}" onchange="B.spine=+this.value||0;save();drawCover()">`,
+  all:()=>['color:Цвет фона','textColor:Цвет текста'].map(x=>{const[k,t]=x.split(':');return`<label>${t}</label><input type="color" value="${B[k]}" oninput="B.${k}=this.value;later();drawCover()">`}).join('')};
+ $('#tab').innerHTML=`<div class="dz"><div class="dz-view" id="cov"></div><div>${top}<div class="card">${tabs([['front','Перед'],['back','Зад'],['spine','Корешок'],['all','Всё']],side,'setSide')}${panels[side]()}</div></div></div>`;
+ drawCover()};
+addEventListener('resize',drawCover);
 
 /* синхронизация через секретный gist на GitHub */
 const SYNC_FILE='inkline-sync.json';let cfg,syncing=false,syncNote='';
