@@ -40,6 +40,35 @@ function backupBanner(){if(view!='home'||!S.books.length||$('#bk'))return;const 
  $('main')?.insertAdjacentHTML('afterbegin',`<div class="card" id="bk" style="margin-bottom:14px"><b>${fileState=='ask'?'Автокопия ждёт разрешения':old?'Сделай копию книг':'Автокопия выключена'}</b><p class="mut">Книги хранятся только в этом браузере. Если очистить данные сайта, они пропадут.</p><div class="row">${can?`<button class="pri" onclick="chooseFile()">${fileState=='ask'?'Разрешить':'Включить автокопию в файл'}</button>`:''}<button onclick="backup();render()">Скачать копию</button></div></div>`)}
 const renderBase=render;render=function(){renderBase();backupBanner()};
 
+/* обложка: передняя, задняя и корешок */
+const isImg=v=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
+const normCover=norm;norm=b=>{const o=normCover(b);
+ return Object.assign(o,{back:isImg(b.back),spineImg:isImg(b.spineImg),backText:b.backText!==false,backSign:b.backSign!==false,spineLabel:String(b.spineLabel??''),spineNoText:!!b.spineNoText,
+  color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#141414',coverText:b.coverV?o.coverText:!o.cover,coverV:1})};
+function setImg(key,el){const f=el.files[0];if(!f)return;const b=B,im=new Image,url=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,2800/im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  b[key]=c.toDataURL('image/jpeg',.93);if(key=='cover')b.coverText=false;URL.revokeObjectURL(url);save();if(B==b)render();if(key!='spineImg'&&im.height<1600)toast('Картинка маленькая, на печати будет размыто')};
+ im.onerror=()=>toast('Не получилось открыть картинку');im.src=url}
+half=front=>{const own=front?B.cover:B.back,src=own||(front?'':B.cover),img=src?`<img class="bg" src="${src}" style="${own?'':'filter:brightness(.25) blur(2px)'}">`:'',sh='text-shadow:0 0 6px #000',box=x=>`<div class="half" style="background:${B.color}">${img}${x}</div>`;
+ if(front)return box(B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;${sh}">${esc(B.author)}</div><div style="top:40mm;font-size:34pt;line-height:1.15;font-weight:bold;${sh}">${esc(B.title)}</div>`:'');
+ return box((B.backText?`<div style="top:30mm;font-size:12pt;line-height:1.5;${sh}">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'')+(B.backSign?`<div style="bottom:16mm;font-size:10pt;${sh}">${esc(B.author)} · ${esc(B.year)}</div>`:''))};
+const spineBody=s=>(B.spineImg?`<img src="${B.spineImg}" style="position:absolute;left:10mm;top:0;width:${s}mm;height:100%;object-fit:cover">`:'')+(B.spineNoText?'':`<span style="font-size:${Math.min(s*.65,7)}mm;text-shadow:0 0 4px #000">${esc(B.spineLabel||B.title+' · '+B.author)}</span>`);
+spine=s=>`<div class="spine" style="left:25mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div>`+[35,35+s].map(p=>`<i class="tick" style="left:${p}mm;top:0"></i><i class="tick" style="left:${p}mm;bottom:0"></i>`).join('');
+
+function drawCover(){const box=$('#cov');if(!box)return;const s=B.spine||8;
+ box.innerHTML=`<div style="display:flex;width:max-content">${half(false)}<div style="position:relative;width:${s}mm;height:209.6mm;overflow:hidden"><div class="spine" style="left:-10mm;width:${s+20}mm;background:${B.color}">${spineBody(s)}</div></div>${half(true)}</div>`;
+ const d=box.firstChild;d.style.zoom=Math.min(1,box.clientWidth/d.offsetWidth)}
+const designBase=designTab;designTab=()=>{designBase();
+ const file=(k,t)=>`<label>${t}</label><input type="file" accept="image/png,image/jpeg" onchange="setImg('${k}',this)">${B[k]?`<button style="margin-top:6px" onclick="B.${k}='';save();render()">Убрать картинку</button>`:''}`,
+ check=(k,t,inv)=>`<label><input type="checkbox" ${B[k]!=!!inv?'checked':''} onchange="B.${k}=this.checked!=${!!inv};save();drawCover()"> ${t}</label>`;
+ const card=$('#tab .cols').children[1];
+ card.innerHTML=`<h2>Обложка</h2><div id="cov"></div><label>Цвет фона</label><input type="color" value="${B.color}" style="height:44px;padding:4px" oninput="B.color=this.value;later();drawCover()">
+ <h2>Передняя сторона</h2>${file('cover','Своя картинка (для печати А5 лучше 1748×2480)')}${check('coverText','Писать название и автора поверх')}
+ <h2>Задняя сторона</h2>${file('back','Своя картинка')}<label>Описание</label><textarea rows="7" oninput="B.about=this.value;later();drawCover()">${esc(B.about)}</textarea>${check('backText','Показывать описание')}${check('backSign','Показывать автора и год')}
+ <h2>Корешок</h2>${file('spineImg','Своя картинка')}<label>Надпись (пусто — название и автор)</label><input value="${esc(B.spineLabel)}" oninput="B.spineLabel=this.value;later();drawCover()">${check('spineNoText','Писать надпись',true)}
+ <label>Толщина, мм (0 — посчитать при печати)</label><input type="number" min="0" max="60" value="${B.spine}" onchange="B.spine=+this.value||0;save();drawCover()">`;
+ drawCover()};
+
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 load().then(async()=>{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,50));if(db){file=await get(db,'file');if(file){await writeFile();render()}}});
