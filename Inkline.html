@@ -84,6 +84,11 @@ body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .edi
 #txt{background:var(--fill);border-radius:14px;min-height:56vh;padding:28px max(18px,calc(50% - 17em));font:18px/1.6 InkSerif,"Times New Roman",serif;outline:none;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
 #txt:focus{box-shadow:0 0 0 1.5px var(--ink)}#txt p{margin:0;text-indent:2em;min-height:1.6em}
 #txt.empty-text p:first-child::before{content:"Начни писать. Enter — новый абзац.";color:var(--mut)}
+.ov.reader{display:flex;flex-direction:column;gap:10px;padding:12px;background:#1c1c1f;color:#fff}
+.rbar{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}.rbar select{width:auto;max-width:55vw}
+.rstage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rbook{display:flex;box-shadow:0 20px 60px #000}.rbook .pg+.pg{border-left:1px solid #ccc}.rbook .blank{background:#e9e9e6}
+.reader button:disabled{opacity:.35}
 #print{display:none}
 @media print{body{background:#fff}#app,#measure,.toast{display:none!important}#print{display:block}#print .sheet{break-after:page}#print .sheet:last-child{break-after:auto}}
 
@@ -164,7 +169,8 @@ input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit
 .issue{background:var(--fill);border-radius:16px;padding:12px 14px;margin-top:10px}.issue mark{background:var(--ink);color:var(--paper);border-radius:4px;padding:0 3px;white-space:pre-wrap}
 .issue .row{margin-top:8px;gap:6px}.issue .row button{padding:6px 12px;border-radius:10px}
 .note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
-</style><style id="pagecss"></style></head><body>
+::highlight(note){background:#ffe27a;color:#000}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><style id="pagecss"></style></head><body>
 <div id="app"></div><div id="measure"><div class="body" lang="ru"></div></div><div id="print"></div>
 <script src="vendor/jspdf.umd.min.js"></script><script src="vendor/fonts.js"></script><script src="export.js"></script>
 <script>
@@ -248,7 +254,7 @@ function openBook(id,i=-1){B=S.books.find(b=>b.id==id);B.opened=Date.now();view=
 const TABS={chapters:'Главы',write:'Писать',plan:'План и заметки',chars:'Персонажи',design:'Оформление',export:'Экспорт и печать'};
 function book(){const big=tab=='chapters';
  $('#main').innerHTML=(big?`<div class="hero">${waves}<div style="flex:1;min-width:220px"><h1>${esc(B.title)}</h1><div class="mut">${words(B)} из ${B.goal} слов · ${B.chapters.filter(c=>c.done).length} из ${B.chapters.length} глав готово</div>
- <div class="row"><button onclick="resume()">Продолжить писать  ›</button><button onclick="setTab('export')">Экспорт</button><button class="icon kebab" aria-label="Действия с книгой" onclick="bookMenu(B.id)">${ic('dots')}</button></div></div><div class="ring" style="--p:${pct(B)}"><span>${pct(B)}%</span></div></div>`
+ <div class="row"><button onclick="resume()">Продолжить писать  ›</button><button onclick="readBook()">Читать</button><button onclick="setTab('export')">Экспорт</button><button class="icon kebab" aria-label="Действия с книгой" onclick="bookMenu(B.id)">${ic('dots')}</button></div></div><div class="ring" style="--p:${pct(B)}"><span>${pct(B)}%</span></div></div>`
  :`<div class="head hide"><button class="icon" onclick="setTab('chapters')" aria-label="Назад">${ic('back')}</button><div><h1>${esc(B.title)}</h1></div><button class="icon" aria-label="Экспорт и печать" onclick="setTab('export')">${ic('share')}</button><button class="icon kebab" aria-label="Действия с книгой" onclick="bookMenu(B.id)">${ic('dots')}</button></div>`)+
  `<div class="seg hide">${Object.entries(TABS).map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="setTab('${k}')">${v}</button>`).join('')}</div><div id="tab"></div>`;
  ({chapters:chaptersTab,write:writeTab,plan:planTab,chars:charsTab,design:designTab,export:exportTab})[tab]();
@@ -274,7 +280,7 @@ function writeTab(){const c=B.chapters[ci];
  $('#tab').innerHTML=`<div class="editor ${S.nopanel?'nopanel':''}"><nav class="chlist hide">${B.chapters.map((x,i)=>`<button class="${i==ci?'on':''}" onclick="openCh(${i})">${esc(x.name)||'Без названия'}</button>`).join('')}<button onclick="addCh()">＋ Новая глава</button></nav><div style="min-width:0"><div class="row hide pick" style="margin:0 0 10px"><select style="width:auto;flex:1" onchange="openCh(+this.value)">${B.chapters.map((x,i)=>`<option value="${i}" ${i==ci?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button onclick="addCh()">＋ Глава</button></div>
  <input class="hide" value="${esc(c.name)}" placeholder="Название главы" oninput="B.chapters[ci].name=this.value;later()" style="font-weight:600;font-size:18px;margin-bottom:10px">
  <div id="txt" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" lang="ru" data-ph="Начни писать. Enter — новый абзац, красная строка появится сама."></div>
- <div class="row"><span class="mut" id="cnt" style="flex:1"></span><button onclick="checkSheet()">${ic('check')} Проверить</button><button class="hide" onclick="S.nopanel=!S.nopanel;save();$('.editor').classList.toggle('nopanel')">${ic('side')}</button><button onclick="focusMode()" id="fbtn">⛶ Без отвлечений</button></div></div>
+ <div class="row"><span class="mut" id="cnt" style="flex:1"></span><button onclick="readBook(ci)">Как в книге</button><button onclick="checkSheet()">${ic('check')} Проверить</button><button class="hide" onclick="S.nopanel=!S.nopanel;save();$('.editor').classList.toggle('nopanel')">${ic('side')}</button><button onclick="focusMode()" id="fbtn">⛶ Без отвлечений</button></div></div>
  <div class="hide panel"><div class="card"><label style="margin-top:0">План этой главы</label><textarea rows="5" placeholder="Что должно произойти?" oninput="B.chapters[ci].plan=this.value;later()">${esc(c.plan)}</textarea>
  <label><input type="checkbox" ${c.done?'checked':''} onchange="B.chapters[ci].done=this.checked;save()"> Глава готова</label>
  <button style="width:100%" onclick="tidy()">Оформить тире и кавычки</button>
@@ -304,7 +310,7 @@ function askRemove(id){const b=S.books.find(x=>x.id==id);openSheet('Удалит
 function removeBook(id){const i=S.books.findIndex(x=>x.id==id),[b]=S.books.splice(i,1);closeSheet();save();go('home');toast('Книга удалена',()=>{S.books.splice(i,0,b);save();render()})}
 function dupBook(id){const c=norm(JSON.parse(JSON.stringify(S.books.find(x=>x.id==id))));c.id=uid();c.uid='';c.title+=' (копия)';c.opened=Date.now();S.books.push(c);closeSheet();save();go('home');toast('Копия создана')}
 function oneBackup(){download(fname()+' (Inkline).json',new Blob([JSON.stringify([B])],{type:'application/json'}));closeSheet()}
-function txt(){download(fname()+'.txt',new Blob(['\ufeff'+B.chapters.map(c=>c.name+'\n\n'+c.text).join('\n\n\n')],{type:'text/plain'}))}
+function txt(){download(fname()+'.txt',new Blob(['\ufeff'+B.chapters.map(c=>c.name+'\n\n'+noNotes(c.text)).join('\n\n\n')],{type:'text/plain'}))}
 function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>restore(i);i.click()}
 function exportTab(){$('#tab').innerHTML=`<div class="cols two"><div><div class="cap">Распечатать</div><div class="group">${rowBtn('two','Книга: 2 страницы на А4','Согнуть пополам и склеить',"printSheet('two')")}${rowBtn('book','Книга: брошюра','Двусторонняя печать',"printSheet('booklet')")}${rowBtn('page','Книга: страницы А5','По одной на лист',"printSheet('a5')")}${rowBtn('cover','Обложка','Передняя и задняя стороны',"printSheet('cover')")}${rowBtn('spine','Корешок','Полоска с клапанами',"printSheet('spine')")}</div></div>
  <div><div class="cap">Сохранить файл</div><div class="group">${rowBtn('down','EPUB','Электронная книга','epub()')}${rowBtn('down','Обложка JPG','1600 × 2560','coverJpg()')}${rowBtn('down','Word','Текст для редактора или издательства','doc()')}${rowBtn('down','Простой текст','.txt','txt()')}${rowBtn('down','Копия книги','Всё вместе: главы, персонажи, обложка','oneBackup()')}</div>
@@ -384,8 +390,9 @@ function designTab(){$('#tab').innerHTML=`<div class="cols two"><div class="card
  </div></div>`}
 function setCover(el){const f=el.files[0];if(!f)return;const b=B,r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,2800/im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b.cover=c.toDataURL('image/jpeg',.93);save();if(B==b)render();if(im.height<1600)toast('Картинка маленькая, на печати будет размыто')};im.src=r.result};r.readAsDataURL(f)}
 /* разбивка на страницы */
-const paras=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
-async function paginate(){await inkFonts();await document.fonts.ready;const box=$('#measure .body'),pages=[];box.innerHTML='';
+const noNotes=t=>t.replace(/ ?\[\[[^\]\n]*\]\]/g,'');
+const paras=t=>noNotes(t).split('\n').map(s=>s.trim()).filter(Boolean);
+async function paginate(){applyLayout();await inkFonts();await document.fonts.ready;const box=$('#measure .body'),pages=[];box.innerHTML='';
 const over=()=>box.scrollHeight>box.clientHeight+1;
 const flush=()=>{if(box.innerHTML){pages.push(box.innerHTML);box.innerHTML=''}};
 const add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};
@@ -397,11 +404,11 @@ function para(text,cls=''){let w=text.split(/\s+/),first=true;
 function head(t,first){const e=add('h3','',t);if(!first)e.style.marginTop='14pt';const probe=add('p','','а а');probe.innerHTML='а<br>а';const bad=over();probe.remove();if(bad){e.remove();flush();e.style.marginTop='';box.append(e)}}
  const front=[];
  if(B.preface.trim()){head('От автора',true);paras(B.preface).forEach(p=>para(p));if(B.author)para(B.author,'sign');flush();front.push(...pages.splice(0))}
- B.chapters.forEach(c=>{head(c.name,!box.innerHTML);paras(c.text).forEach(p=>para(p))});flush();
+ B.chapters.forEach(c=>{if(layout().newPage)flush();head(c.name,!box.innerHTML);paras(c.text).forEach(p=>para(p))});flush();
  return{front,body:pages}}
 function titlePage(){return`<div class="tp" style="top:28mm;font-size:14pt">${esc(B.author)}</div><div class="tp" style="top:78mm;font-size:24pt;line-height:28pt;font-weight:bold">${esc(B.title)}</div><div class="tp" style="top:115mm">${esc(B.note)}</div><div class="tp" style="bottom:18mm">${esc(B.year)}</div>`}
 async function bookPages(){const{front,body}=await paginate();const f=[titlePage(),...front.map(h=>`<div class="body" lang="ru">${h}</div>`)];if(f.length%2)f.push('');
-const all=[...f,...body.map((h,i)=>`<div class="body" lang="ru">${h}</div><div class="num">${i+1}</div>`)];
+const all=[...f,...body.map((h,i)=>`<div class="body" lang="ru">${h}</div><div class="num">${i+1}</div>`),...tocPages(body)];
 /* чётные страницы — левые: широкое поле (корешок) у них справа */
 return all.map((h,i)=>i%2?h.replace(/class="(body|num)"/g,'class="$1 even"'):h)}
 const pg=h=>`<div class="pg">${h||''}</div>`;
@@ -415,14 +422,14 @@ async function make(mode){const info=$('#info');info.textContent='Считаю �
  if(mode=='cover'){out=sheet(half(false)+half(true)+'<div class="cut"></div>');tip='Слева задняя сторона, справа передняя. Разрежь по пунктиру и приклей поверх клапанов корешка.'}
  else{const P=await bookPages();pageCount=P.length;
   if(mode=='spine'){const s=B.spine||Math.max(3,Math.round(P.length/2*.1));out=sheet(spine(s));tip=`Корешок ${s} мм и два клапана по 10 мм. Вырежи по краям чёрной полосы, согни по меткам.`}
-  if(mode=='a5'){a5=true;out=P.map(h=>sheet(pg(h),true)).join('');tip=`Страниц: ${P.length}. Бумага А5.`}
-  if(mode=='two'){for(let i=0;i<P.length;i+=2)out+=sheet(pg(P[i])+pg(P[i+1]));tip=`Листов А4: ${Math.ceil(P.length/2)}. Печать с ОДНОЙ стороны. Согни каждый лист текстом наружу, сложи открытыми краями к корешку и склей.`}
+  if(mode=='a5'){a5=true;out=P.map(h=>sheet(pg(h),true)).join('');tip=`Страниц: ${P.length}. Бумага ${layout().size=='a6'?'А6':'А5'}.`}
+  if(mode=='two'){for(let i=0;i<P.length;i+=2)out+=sheet(pg(P[i])+pg(P[i+1]));tip=`Листов ${layout().size=='a6'?'А5':'А4'}: ${Math.ceil(P.length/2)}. Печать с ОДНОЙ стороны. Согни каждый лист текстом наружу, сложи открытыми краями к корешку и склей.`}
   if(mode=='booklet'){const size=$('#sig').checked?16:Math.ceil(P.length/4)*4;let n=0;
    for(let s=0;s<P.length;s+=size){const q=P.slice(s,s+size);while(q.length%4)q.push('');const L=q.length;for(let i=0;i<L/4;i++){out+=sheet(pg(q[L-1-2*i])+pg(q[2*i]))+sheet(pg(q[2*i+1])+pg(q[L-2-2*i]));n++}}
-   tip=`Листов А4: ${n}. Печать с двух сторон, переворот по КОРОТКОМУ краю. Каждую тетрадь (до 4 листов) сложи пополам и скрепи по сгибу.`}}
- $('#pagecss').textContent=`@page{size:${a5?'148mm':'297mm'} 210mm;margin:0}`;
+   tip=`Листов ${layout().size=='a6'?'А5':'А4'}: ${n}. Печать с двух сторон, переворот по КОРОТКОМУ краю. Каждую тетрадь (до 4 листов) сложи пополам и скрепи по сгибу.`}}
+ $('#pagecss').textContent=`@page{size:${mode=='cover'||mode=='spine'?'297mm 210mm':(a5?1:2)*layout().w+'mm '+layout().h+'mm'};margin:0}`;
  $('#print').innerHTML=out;const v=$('#preview');v.hidden=false;v.innerHTML=out;
- info.innerHTML=`<div class="acts" style="margin-bottom:10px"><button class="pri" onclick="print()">Печать</button>${mode=='cover'||mode=='spine'?'':` <button id="pdfbtn" onclick="savePdf('${mode}')">Скачать PDF</button>`}</div>${esc(tip)}<br>В окне печати: бумага ${a5?'А5':'А4, альбомная'}, масштаб 100%, поля «нет», колонтитулы выключить, «фоновая графика» включена. Можно выбрать «Сохранить как PDF».`}
+ info.innerHTML=`<div class="acts" style="margin-bottom:10px"><button class="pri" onclick="print()">Печать</button>${mode=='cover'||mode=='spine'?'':` <button id="pdfbtn" onclick="savePdf('${mode}')">Скачать PDF</button>`}</div>${esc(tip)}<br>В окне печати: бумага ${mode=='cover'||mode=='spine'?'А4, альбомная':layout().size=='a6'?(a5?'А6':'А5, альбомная'):a5?'А5':'А4, альбомная'}, масштаб 100%, поля «нет», колонтитулы выключить, «фоновая графика» включена. Можно выбрать «Сохранить как PDF».`}
 function half(front){const img=B.cover?`<img class="bg" src="${B.cover}" style="${front?'':'filter:brightness(.25) blur(2px)'}">`:'';
  if(front)return`<div class="half">${img}${B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;text-shadow:0 0 6px #000">${esc(B.author)}</div><div style="top:40mm;font-size:34pt;line-height:1.15;font-weight:bold;text-shadow:0 0 8px #000">${esc(B.title)}</div>`:''}</div>`;
  return`<div class="half">${img}<div style="top:40mm;font-size:12pt;line-height:1.6">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div style="bottom:16mm;font-size:10pt">${esc(B.author)} · ${esc(B.year)}</div></div>`}
@@ -455,5 +462,4 @@ async function epub(){const jpg=new Uint8Array(await(await jpgBlob()).arrayBuffe
  const nav=page('Содержание',`<nav epub:type="toc"><h2>Содержание</h2><ol>${docs.map(d=>`<li><a href="${d[0]}.xhtml">${X(d[1])}</a></li>`).join('')}</ol></nav>`);
  const opf=`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${B.uid.replace(/[^\w:-]/g,'')}</dc:identifier><dc:title>${X(B.title)}</dc:title><dc:creator>${X(B.author||'Автор')}</dc:creator><dc:language>ru</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="s.css" media-type="text/css"/><item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>${docs.map(d=>`<item id="${d[0]}" href="${d[0]}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${docs.map(d=>`<itemref idref="${d[0]}"/>`).join('')}</spine></package>`;
  download(fname()+'.epub',zip([['mimetype','application/epub+zip'],['META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],['OEBPS/c.opf',opf],['OEBPS/nav.xhtml',nav],['OEBPS/s.css','h1,h2{text-align:center}p{margin:0;text-indent:1.5em;text-align:justify}'],['OEBPS/cover.jpg',jpg],...docs.map(d=>['OEBPS/'+d[0]+'.xhtml',page(d[1],d[2])])]))}
-load();
-</script></body></html>
+</script><script src="extra.js"></script></body></html>
