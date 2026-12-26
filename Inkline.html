@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Inkline — пиши книги</title>
+<style>
+:root{--bg:#ececee;--card:#fff;--fill:#f4f4f5;--line:#dcdce0;--text:#0b0b0c;--mut:#76767c;--ink:#0b0b0c;--paper:#fff;--shadow:0 6px 22px rgba(0,0,0,.07)}
+[data-theme=dark]{--bg:#000;--card:#161618;--fill:#222225;--line:#323236;--text:#f4f4f5;--mut:#929298;--ink:#f4f4f5;--paper:#0b0b0c;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",sans-serif}
+.logo,h1{font-family:"Josefin Sans",Futura,"Century Gothic",-apple-system,"Segoe UI",sans-serif}
+.logo{font-size:28px;font-weight:600;letter-spacing:.02em}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 12px}h2:first-child{margin-top:0}
+button,.btn{font:inherit;font-weight:500;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .1s,border-color .15s}
+button:hover,.btn:hover{border-color:var(--ink)}button:active{transform:scale(.97)}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+input,textarea,select{width:100%;font:inherit;color:var(--text);background:var(--fill);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+input[type=checkbox]{width:auto;accent-color:var(--ink)}
+label{display:block;color:var(--mut);font-size:13px;margin:14px 0 5px}
+.mut{color:var(--mut);font-size:13px}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside .logo{padding:0 10px 18px}
+aside button{border-color:transparent;text-align:left;background:none;display:flex;gap:12px;align-items:center}
+aside button.on{background:var(--ink);color:var(--paper)}
+aside .sp{flex:1}
+main{padding:24px;max-width:1180px;width:100%;margin:0 auto;min-width:0}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.hero{background:#0b0b0c;color:#fff;border-radius:28px;padding:28px;position:relative;overflow:hidden;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+[data-theme=dark] .hero{background:#161618}
+.hero>*{position:relative}.hero svg.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.28}
+.hero input{background:#fff;color:#000}.hero .mut{color:#b5b5ba}
+.hero button{background:#fff;color:#000;border-color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tiles{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px}
+.tile{width:150px;flex:none;cursor:pointer}
+.thumb{aspect-ratio:148/210;border-radius:18px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-weight:700;overflow:hidden;margin-bottom:8px}
+.thumb:has(img){padding:0}.thumb img{width:100%;height:100%;object-fit:cover}
+.tile:hover .thumb{transform:translateY(-3px)}.thumb{transition:transform .15s}
+.item{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.item:hover{border-color:var(--ink)}.item>div{flex:1;min-width:0}.item b{display:block}
+.play{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;padding:0 0 0 2px}
+.bar{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.ring{width:128px;height:128px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(currentColor calc(var(--p)*1%),rgba(128,128,128,.3) 0)}
+.ring span{width:110px;height:110px;border-radius:50%;background:#0b0b0c;display:grid;place-items:center;font-size:28px;font-weight:600}
+[data-theme=dark] .ring span{background:#161618}
+.seg{display:inline-flex;background:var(--card);border-radius:16px;padding:4px;gap:2px;margin:18px 0;flex-wrap:wrap;box-shadow:var(--shadow)}
+.seg button{border:0;padding:8px 14px;border-radius:12px}.seg button.on{background:var(--ink);color:var(--paper)}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+#txt{min-height:62vh;font:19px/1.75 Georgia,"Times New Roman",serif;resize:vertical;background:var(--card);border-radius:22px;padding:34px 42px;box-shadow:var(--shadow)}
+body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .editor{display:block}body.focus main{max-width:760px}body.focus #txt{min-height:80vh;box-shadow:none;background:var(--bg)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 14px 10px 18px;border-radius:16px;z-index:9;display:flex;gap:14px;align-items:center}
+.toast button{background:var(--paper);color:var(--ink);padding:6px 12px}
+.intro{min-height:100vh;display:grid;place-items:center;padding:20px}
+.intro .card{width:min(460px,100%);text-align:center;padding:36px}
+
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}.dots i{width:7px;height:7px;border-radius:7px;background:var(--line)}.dots i.on{width:22px;background:var(--ink)}
+.chart{display:flex;gap:8px;align-items:flex-end;height:90px}.chart div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.chart i{display:block;background:var(--ink);border-radius:6px;min-height:4px;margin-bottom:4px}
+@media(max-width:860px){.shell{display:block}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}aside .logo{width:100%;padding-bottom:0}aside .sp{display:none}.editor{grid-template-columns:1fr}#txt{padding:20px}main{padding:14px}}
+/* страницы книги */
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden}
+.pg,.body{color:#000;font-family:"Times New Roman","Liberation Serif",serif;font-size:11.5pt;line-height:15.3pt}
+.pg{width:148.5mm;height:209.6mm;position:relative;background:#fff;overflow:hidden;flex:none}
+.body{position:absolute;left:22mm;right:16mm;top:17mm;height:173mm;overflow:hidden}
+#measure .body{position:static;width:110.5mm;height:173mm}
+.body p{margin:0;text-indent:8mm;text-align:justify;hyphens:auto;overflow-wrap:break-word}
+.body p.cont{text-indent:0}.body p.split{text-align-last:justify}
+.body h3{font-size:14pt;line-height:17pt;text-align:center;margin:0 0 13pt}
+.body p.sign{text-align:right;font-style:italic;margin-top:12pt}
+.num{position:absolute;bottom:8mm;left:22mm;right:16mm;text-align:center}
+.tp{position:absolute;left:12mm;right:12mm;text-align:center}
+.sheet{display:flex;width:297mm;height:209.6mm;background:#fff;overflow:hidden;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet.a5{width:148.5mm}
+.cut{position:absolute;left:148.5mm;top:0;bottom:0;border-left:1px dashed #999}
+.half{width:148.5mm;height:209.6mm;position:relative;overflow:hidden;background:#141414;color:#eee;font-family:Georgia,serif;text-align:center;flex:none}
+.half img.bg{position:absolute;width:100%;height:100%;object-fit:cover;left:0;top:0}
+.half div{position:absolute;left:12mm;right:12mm}
+.spine{position:absolute;top:0;height:209.6mm;background:#141414;color:#eee}
+.spine span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-family:Georgia,serif}
+.tick{position:absolute;height:8mm;border-left:1px solid #888;z-index:2}
+#preview{background:var(--fill);border-radius:14px;padding:14px;margin-top:16px;overflow:auto;max-height:75vh}
+#preview .sheet{zoom:.5;margin:0 auto 24px}
+@media(max-width:700px){#preview .sheet{zoom:.28}}
+#print{display:none}
+@media print{body{background:#fff}#app,#measure,.toast{display:none!important}#print{display:block}#print .sheet{break-after:page}#print .sheet:last-child{break-after:auto}}
+
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar,.top{display:none}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:4px}.head h1{font-size:24px;margin:0}.head>div{flex:1;min-width:0}
+.icon{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.more{position:relative}.more summary{list-style:none;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}.more summary::-webkit-details-marker{display:none}.more summary:hover{background:var(--fill)}
+.more>div{position:absolute;right:0;top:40px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.22);width:180px}
+.more>div button{display:block;width:100%;text-align:left;border:0;border-radius:10px}.more>div button:hover{background:var(--fill)}
+.editor{grid-template-columns:180px minmax(0,1fr) 240px}.editor.nopanel{grid-template-columns:180px minmax(0,1fr)}
+.more .ic{stroke-width:3;width:22px;height:22px}@media(min-width:861px){#txt{padding:28px 32px;min-height:calc(100vh - 290px)}}.editor.nopanel .panel{display:none}
+.chlist{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.chlist button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chlist button.on{background:var(--ink);color:var(--paper)}
+.pick{display:none}.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.opts button{text-align:left;padding:16px;border-radius:18px}.opts button b{display:block;margin:8px 0 2px}.opts button span{color:var(--mut);font-size:13px;font-weight:400}.opts button.on{border:2px solid var(--ink)}
+input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit;border:0;border-radius:10px;padding:8px 14px;margin-right:12px;background:var(--ink);color:var(--paper);cursor:pointer}
+.empty{text-align:center;padding:36px;max-width:440px;margin:20px auto}.empty svg{max-height:160px}
+@media(max-width:1180px){.editor,.editor.nopanel{grid-template-columns:minmax(0,1fr) 250px}.editor.nopanel{grid-template-columns:minmax(0,1fr)}.chlist{display:none}.pick{display:flex}}
+@media(max-width:860px){
+ aside{display:none}
+ .top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 4px}.top .logo{font-size:22px}
+ main{padding:10px 14px calc(108px + env(safe-area-inset-bottom))}
+ .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;padding:6px;border-radius:32px;
+  background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.8)}
+ [data-theme=dark] .tabbar{background:rgba(40,40,44,.55);border-color:rgba(255,255,255,.14);box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+ .tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;font-size:11px;border-radius:26px}
+ .tabbar button.on{background:rgba(120,120,128,.22)}.tabbar .ic{width:23px;height:23px}
+ body.focus .tabbar,body.focus .top,body.typing .tabbar{display:none}
+ .toast{bottom:calc(100px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px)}
+ .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px 0}.seg button{white-space:nowrap}
+ .hero{padding:20px;gap:14px;border-radius:24px;flex-wrap:nowrap}.hero h1{font-size:23px}.hero>div{min-width:0!important}
+ .hero .ring{width:88px;height:88px}.hero .ring span{width:74px;height:74px;font-size:20px}.hero>div:last-child .mut{font-size:11px}
+ .editor,.editor.nopanel{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}
+ .cols,.cols.two{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr 1fr}
+ input,textarea,select{font-size:16px}#txt{min-height:56vh;font-size:18px;padding:18px}
+ .head h1{font-size:20px}
+}
+@media(max-width:420px){.hero.home{flex-wrap:wrap}}
+
+.intro{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:0}
+.onb{width:min(400px,100%);height:min(760px,100vh);height:min(760px,100dvh);background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:861px){.onb{border-radius:40px;box-shadow:0 30px 80px rgba(0,0,0,.18);height:min(760px,calc(100vh - 40px))}}
+.onb .art{flex:1;min-height:0;position:relative;background:#0b0b0c;display:grid;place-items:center}
+.onb .art>svg.edge{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:80px;color:var(--card)}
+.onb .txt{padding:8px 30px calc(26px + env(safe-area-inset-bottom));text-align:left}.onb h1{font-size:30px;line-height:1.15;margin:0 0 10px}.onb .txt p{color:var(--mut);margin:0;min-height:44px}
+.onb .foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.onb .dots{margin:0}.onb .foot button{padding:14px 26px;border-radius:18px}
+.mock{width:250px;margin-bottom:50px;color:#000}
+.mock .m{background:#fff;border-radius:18px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.mock .m small{display:block;font-weight:400;color:#77777d}.mock .m i{width:30px;height:30px;border:2px solid #000;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;flex:none}
+.mock .m:nth-child(2){transform:translateX(18px)}
+.mock .big{width:170px;height:170px;border-radius:50%;margin:0 auto 18px;background:conic-gradient(#fff 68%,#333 0);display:grid;place-items:center}
+.mock .big b{width:146px;height:146px;border-radius:50%;background:#0b0b0c;color:#fff;display:grid;place-items:center;font-size:40px}
+.fan{display:flex;justify-content:center;margin-bottom:40px}
+.fan span{width:118px;aspect-ratio:148/210;border-radius:12px;margin:0 -16px;border:1px solid #555;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;font:600 19px Georgia,serif;background:#222;color:#fff;box-shadow:0 16px 30px rgba(0,0,0,.5);text-align:left}
+.fan span small{font:10px sans-serif;letter-spacing:.2em;opacity:.6}
+.fan span:nth-child(1){transform:rotate(-10deg) translateY(14px)}.fan span:nth-child(2){background:#fff;color:#000;z-index:1}.fan span:nth-child(3){transform:rotate(10deg) translateY(14px)}
+.empty .fan{margin:0 0 26px}.empty .fan span{width:84px;font-size:14px;background:var(--fill);color:var(--mut);border-color:var(--line)}.empty .fan span:nth-child(2){background:var(--ink);color:var(--paper)}
+.tile{position:relative}.tile>.kebab{z-index:2;position:absolute;right:8px;top:8px;width:34px;height:34px;background:rgba(255,255,255,.85);color:#000;border:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kebab .ic{stroke-width:3}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+.sh{width:min(460px,100%);max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border-radius:28px;padding:18px}
+.sh.wide{width:min(900px,100%)}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.shh b{font-size:18px}
+.group{background:var(--fill);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.group button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:13px 16px;border-bottom:1px solid var(--line)}
+.group button:last-child{border-bottom:0}.group button:hover{background:var(--line)}.group button small{display:block;color:var(--mut);font-weight:400}
+.cap{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:4px 6px 6px}
+.acts{display:flex;gap:10px;margin-bottom:4px}.acts button{flex:1;padding:14px;border-radius:16px}
+.sh #preview{max-height:42vh;max-height:42dvh}
+@media(max-width:860px){.ov{place-items:end stretch;padding:0}.sh,.sh.wide{width:100%;border-radius:28px 28px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-height:92dvh}}
+@media(max-width:860px){.onb{width:100%;height:100vh;height:100dvh}}
+@media print{.ov{display:none!important}}
+
+.issue{background:var(--fill);border-radius:16px;padding:12px 14px;margin-top:10px}.issue mark{background:var(--ink);color:var(--paper);border-radius:4px;padding:0 3px;white-space:pre-wrap}
+.issue .row{margin-top:8px;gap:6px}.issue .row button{padding:6px 12px;border-radius:10px}
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+</style><style id="pagecss"></style></head><body>
+<div id="app"></div><div id="measure"><div class="body" lang="ru"></div></div><div id="print"></div>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={books:[],theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',daily:500,log:{},intro:false,dict:[],backup:0,later:0},B=null,view='home',tab='chapters',ci=0,step=0,query='',db=null,timer,dirty=false;
+const str=v=>typeof v=='string'?v:v==null?'':String(v), num=(v,d=0)=>Number.isFinite(+v)?+v:d, arr=v=>Array.isArray(v)?v:[];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* всё, что приходит из файла или хранилища, приводим к ожидаемым типам */
+function norm(b){const o={id:typeof b.id=="string"&&/^[a-z0-9]+$/.test(b.id)?b.id:uid(),title:str(b.title),author:str(b.author),year:str(b.year),note:str(b.note),preface:str(b.preface),about:str(b.about),notes:str(b.notes),uid:str(b.uid),
+ cover:/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(b.cover)?b.cover:'',coverText:b.coverText!==false,spine:num(b.spine),goal:num(b.goal,20000)||20000,opened:num(b.opened),
+ chapters:arr(b.chapters).filter(Boolean).map(c=>({name:str(c.name),text:str(c.text),plan:str(c.plan),done:!!c.done,history:arr(c.history).filter(Boolean).map(h=>({t:num(h.t),text:str(h.text)})).slice(0,10)})),
+ chars:arr(b.chars).filter(Boolean).map(c=>({name:str(c.name),role:str(c.role),age:str(c.age),look:str(c.look),story:str(c.story)}))};
+ if(!o.chapters.length)o.chapters.push({name:'Глава 1',text:'',plan:'',done:false,history:[]});return o}
+function idb(name,ver){return new Promise(r=>{try{const q=indexedDB.open(name,ver);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const get=(d,k)=>new Promise(r=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}});
+async function load(){db=await idb('inkline',1);let d;if(db)d=await get(db,'state');else try{d=JSON.parse(localStorage.inkline)}catch(e){}
+ if(d){Object.assign(S,{theme:d.theme=='dark'?'dark':'light',daily:num(d.daily,500),intro:!!d.intro,nopanel:!!d.nopanel,dict:arr(d.dict).map(str),backup:num(d.backup),later:num(d.later),log:{}});for(const k in d.log||{})if(/^\d{4}-\d\d-\d\d$/.test(k))S.log[k]=num(d.log[k]);S.books=arr(d.books).filter(Boolean).map(norm)}
+ else{const o=await idb('pereplet',1);if(o){const q=o.objectStoreNames.contains('kv')&&await get(o,'books');S.books=arr(q).filter(Boolean).map(norm)}}
+ document.documentElement.dataset.theme=S.theme;S.intro?render():intro()}
+function save(){clearTimeout(timer);const bad=()=>{dirty=true;toast('Не удалось сохранить. Скачай копию книг.')};
+ if(db){try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(S,'state');t.oncomplete=()=>{dirty=false;mark('Сохранено')};t.onerror=t.onabort=bad}catch(e){bad()}}
+ else{try{localStorage.inkline=JSON.stringify(S);dirty=false;mark('Сохранено')}catch(e){bad()}}}
+function later(){dirty=true;mark('Сохраняю…');clearTimeout(timer);timer=setTimeout(save,400)}
+function mark(t){const e=$('#saved');if(e)e.textContent=t}
+addEventListener('pagehide',()=>{if(dirty)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)save()});
+let toastT;function toast(msg,undo){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=msg;if(undo){const b=document.createElement('button');b.textContent='Вернуть';b.onclick=()=>{d.remove();undo()};d.append(b)}document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),8000)}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const fname=()=>(B.title||'Книга').replace(/[\\/:*?"<>|]/g,'');
+const wc=t=>t.trim()?t.trim().split(/\s+/).length:0, words=b=>b.chapters.reduce((n,c)=>n+wc(c.text),0), pct=b=>Math.min(100,Math.round(words(b)/b.goal*100));
+const day=(d=new Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function streak(){let n=0;const d=new Date;if((S.log[day(d)]||0)<S.daily)d.setDate(d.getDate()-1);while((S.log[day(d)]||0)>=S.daily){n++;d.setDate(d.getDate()-1)}return n}
+
+const ICONS={check:'M4 12l5 5L20 6',share:'M12 15V3M8 7l4-4 4 4M5 11v10h14V11',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',copy:'M9 9h11v11H9zM5 15H4V4h11v1',down:'M12 3v13M7 11l5 5 5-5M4 21h16',edit:'M4 20l4-1L20 7l-3-3L5 16z',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',pen:'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',plus:'M12 5v14M5 12h14',box:'M4 7h16v13H4zM3 4h18v3H3zM10 11h4',sun:'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19',moon:'M20 14A8 8 0 019.500 4 8 8 0 1020 14z',back:'M15 5l-7 7 7 7',dots:'M5 12h.010M12 12h.010M19 12h.010',side:'M3 5h18v14H3zM15 5v14',two:'M3 5h18v14H3zM12 5v14',book:'M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14',page:'M6 3h9l4 4v14H6zM15 3v4h4',cover:'M5 3h14v18H5zM9 8h6',spine:'M9 3h6v18H9z'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+/* рисунки */
+const waves=`<svg class="waves" viewBox="0 0 800 220" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="1.2"><path d="M430 -10C480 70 570 20 610 90S720 130 810 90"/><path d="M470 -10C520 50 610 5 660 70S740 90 810 55"/><path d="M-10 180C80 130 130 230 230 190S360 190 390 230"/></svg>`;
+const fan=`<div class="fan"><span>Глава<br>первая<small>ЧЕРНОВИК</small></span><span>Твоя<br>книга<small>РОМАН</small></span><span>Новая<br>идея<small>ЗАМЕТКИ</small></span></div>`;
+const wave=`<svg class="edge" viewBox="0 0 400 80" preserveAspectRatio="none"><path fill="currentColor" d="M0 48C60 8 120 8 190 40S320 74 400 14V80H0Z"/><path fill="none" stroke="#777" d="M0 30C60-8 130-6 200 24S320 52 400-4"/></svg>`;
+function intro(){const slides=[['Пиши свою историю','Главы, план, персонажи и заметки в одном месте.',`<div class="mock"><div class="m"><span>Глава 1<small>817 слов · готова</small></span><i>▶</i></div><div class="m"><span>Глава 2<small>пишется сейчас</small></span><i>▶</i></div><div class="m"><span>Персонажи<small>кто есть кто</small></span><i>▶</i></div></div>`],
+ ['Держи ритм','Цель по словам на день и режим без отвлечений.',`<div class="mock"><div class="big"><b>68%</b></div><div class="m"><span>340 из 500 слов<small>цель на сегодня</small></span><i>✓</i></div></div>`],
+ ['Преврати в книгу','Вёрстка, обложка, печать и файлы для публикации.',fan]],s=slides[step];
+ app.innerHTML=`<div class="intro"><div class="onb"><div class="art">${s[2]}${wave}</div><div class="txt"><div class="logo" style="font-size:18px;margin-bottom:14px">[ Inkline ]</div><h1>${s[0]}</h1><p>${s[1]}</p><div class="foot"><div class="dots">${slides.map((x,i)=>`<i class="${i==step?'on':''}"></i>`).join('')}</div><button class="pri" id="next">${step<2?'Далее  ›':'Начать'}</button></div></div></div></div>`;
+ $('#next').onclick=()=>{if(step<2){step++;intro()}else{S.intro=true;save();render()}}}
+
+/* каркас */
+function go(v){closeSheet();view=v;if(v=='home'){B=null;query=''}document.body.classList.remove('focus');$('#print').innerHTML='';render();scrollTo(0,0)}
+function theme(){S.theme=S.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save();render()}
+function render(){const dark=S.theme=='dark',nav=(v,i,t)=>`<button class="${view==v?'on':''}" onclick="go('${v}')">${ic(i)}<span>${t}</span></button>`,
+ write=`<button class="${view=='book'&&tab=='write'?'on':''}" onclick="writeNow()">${ic('pen')}<span>Писать</span></button>`,add=`<button onclick="create()">${ic('plus')}<span>Новая книга</span></button>`;
+ app.innerHTML=`<div class="shell"><aside><div class="logo">[ Inkline ]</div>${nav('home','home','Главная')}${write}${add}${nav('data','box','Копии и цель')}<div class="sp"></div>
+<button onclick="theme()">${ic(dark?'sun':'moon')}<span>${dark?'Светлая':'Тёмная'} тема</span></button><div class="mut" id="saved" style="padding:4px 16px">Сохранено</div></aside>
+<div style="min-width:0"><div class="top"><div class="logo">[ Inkline ]</div><button class="icon" onclick="theme()" aria-label="Сменить тему">${ic(dark?'sun':'moon')}</button></div><main id="main"></main></div></div>
+<nav class="tabbar">${nav('home','home','Главная')}${write}${add}${nav('data','box','Копии')}</nav>`;
+ ({home,book,data:dataView})[view]()}
+function writeNow(){const b=B||[...S.books].sort((a,b)=>b.opened-a.opened)[0];if(!b)return create();if(B!==b)openBook(b.id);resume()}
+/* на телефоне прячем панель, пока открыта клавиатура */
+addEventListener('focusin',e=>{if(e.target.matches('textarea,input:not([type=checkbox]):not([type=file])'))document.body.classList.add('typing')});
+addEventListener('focusout',()=>document.body.classList.remove('typing'));
+addEventListener('click',e=>document.querySelectorAll('details.more[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code=='KeyS'){e.preventDefault();save();toast('Сохранено')}});
+
+/* главная */
+function home(){const today=S.log[day()]||0,recent=[...S.books].sort((a,b)=>b.opened-a.opened);
+ $('#main').innerHTML=`<div class="hero home">${waves}<div style="flex:1;min-width:220px"><h1>Что напишем сегодня?</h1><div class="mut">Серия дней с выполненной целью: ${streak()}</div>
+ <div class="row"><input id="q" placeholder="Поиск по книгам и тексту…" value="${esc(query)}"></div></div>
+ <div style="text-align:center"><div class="ring" style="--p:${Math.min(100,today/S.daily*100)}"><span>${today}</span></div><div class="mut" style="margin-top:8px">из ${S.daily} слов сегодня</div></div></div><div id="found" style="margin-top:24px"></div>`;
+ const week=6048e5;if(Date.now()-S.backup>week&&Date.now()-S.later>week/7&&S.books.reduce((n,b)=>n+words(b),0)>300)$('#found').insertAdjacentHTML('beforebegin',`<div class="card note" id="remind" style="margin-top:24px"><div><b>Сохрани копию книг</b><div class="mut">${S.backup?'Прошлой копии больше недели.':'Копии ещё не было.'} Если браузер очистится, текст пропадёт.</div></div><div><button class="pri" onclick="backup();$('#remind').remove()">Скачать</button> <button onclick="S.later=Date.now();save();$('#remind').remove()">Позже</button></div></div>`);
+ $('#q').oninput=e=>{query=e.target.value;list(recent)};list(recent)}
+function list(recent){const q=query.trim().toLowerCase(),box=$('#found');
+ if(q){const hits=[];for(const b of S.books){if(b.title.toLowerCase().includes(q))hits.push([b,-1,'Книга']);b.chapters.forEach((c,i)=>{const p=c.text.toLowerCase().indexOf(q);if(p>=0||c.name.toLowerCase().includes(q))hits.push([b,i,p<0?c.name:'…'+c.text.slice(Math.max(0,p-30),p+60)+'…'])})}
+  box.innerHTML=`<h2>Найдено: ${hits.length}</h2>`+hits.slice(0,50).map(([b,i,t])=>`<div class="item" onclick="openBook('${b.id}',${i})"><div><b>${esc(b.title)}${i>=0?' · '+esc(b.chapters[i].name):''}</b><span class="mut">${esc(t)}</span></div><span class="play">▶</span></div>`).join('');return}
+ if(!recent.length){box.innerHTML=`<div class="card empty">${fan}<h2>Здесь появятся твои книги</h2><p class="mut">Начни с чистого листа или открой сохранённую копию.</p><button class="pri" onclick="create()">Новая книга</button> <button onclick="pickFile()">Открыть копию</button></div>`;return}
+ box.innerHTML=`<h2>Мои книги</h2><div class="tiles">${recent.map(b=>`<div class="tile" onclick="openBook('${b.id}')"><button class="icon kebab" aria-label="Действия с книгой" onclick="event.stopPropagation();bookMenu('${b.id}')">${ic('dots')}</button><div class="thumb">${b.cover?`<img src="${b.cover}" alt="">`:esc(b.title)}</div><b>${esc(b.title)}</b><div class="mut">${words(b)} слов</div></div>`).join('')}</div>
+ <h2>Недавно открытые</h2><div class="cols">${recent.slice(0,6).map(b=>`<div class="item" style="margin:0" onclick="openBook('${b.id}')"><div><b>${esc(b.title)}</b><span class="mut">${b.chapters.length} глав · ${pct(b)}%</span><div class="bar"><i style="width:${pct(b)}%"></i></div></div><button class="icon kebab" aria-label="Действия с книгой" onclick="event.stopPropagation();bookMenu('${b.id}')">${ic('dots')}</button></div>`).join('')}</div>`}
+function create(){const b=norm({title:'Новая книга',year:new Date().getFullYear()});S.books.push(b);save();openBook(b.id);tab='design';render()}
+function openBook(id,i=-1){B=S.books.find(b=>b.id==id);B.opened=Date.now();view='book';tab=i>=0?'write':'chapters';ci=Math.max(0,i);if(i>=0)snapshot();save();render();scrollTo(0,0)}
+
+/* страница книги */
+const TABS={chapters:'Главы',write:'Писать',plan:'План и заметки',chars:'Персонажи',design:'Оформление',export:'Экспорт и печать'};
+function book(){const big=tab=='chapters';
+ $('#main').innerHTML=(big?`<div class="hero">${waves}<div style="flex:1;min-width:220px"><h1>${esc(B.title)}</h1><div class="mut">${words(B)} из ${B.goal} слов · ${B.chapters.filter(c=>c.done).length} из ${B.chapters.length} глав готово</div>
+ <div class="row"><button onclick="resume()">Продолжить писать  ›</button><button onclick="setTab('export')">Экспорт</button><button class="icon" aria-label="Действия с книгой" onclick="bookMenu(B.id)">${ic('dots')}</button></div></div><div class="ring" style="--p:${pct(B)}"><span>${pct(B)}%</span></div></div>`
+ :`<div class="head hide"><button class="icon" onclick="setTab('chapters')" aria-label="Назад">${ic('back')}</button><div><h1>${esc(B.title)}</h1></div><button class="icon" aria-label="Экспорт и печать" onclick="setTab('export')">${ic('share')}</button><button class="icon kebab" aria-label="Действия с книгой" onclick="bookMenu(B.id)">${ic('dots')}</button></div>`)+
+ `<div class="seg hide">${Object.entries(TABS).map(([k,v])=>`<button class="${tab==k?'on':''}" onclick="setTab('${k}')">${v}</button>`).join('')}</div><div id="tab"></div>`;
+ ({chapters:chaptersTab,write:writeTab,plan:planTab,chars:charsTab,design:designTab,export:exportTab})[tab]();
+ /* показываем выбранную вкладку, если она за краем экрана */
+ const on=$('.seg .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60}
+function setTab(t){tab=t;ci=Math.min(ci,B.chapters.length-1);$('#print').innerHTML='';if(t=='write')snapshot();render()}
+function resume(){const i=B.chapters.findIndex(c=>!c.done);openCh(i<0?B.chapters.length-1:i)}
+function openCh(i){ci=i;tab='write';snapshot();render();scrollTo(0,0)}
+function chaptersTab(){$('#tab').innerHTML=B.chapters.map((c,i)=>`<div class="item" onclick="openCh(${i})"><div><b>${esc(c.name)||'Без названия'}</b><span class="mut">${wc(c.text)} слов${c.done?' · ✓ готова':''}</span></div>
+ <details class="more" onclick="event.stopPropagation()"><summary aria-label="Действия с главой">${ic('dots')}</summary><div><button onclick="move(${i},-1)">Поднять выше</button><button onclick="move(${i},1)">Опустить ниже</button><button onclick="delCh(${i})">Удалить главу</button></div></details><span class="play">▶</span></div>`).join('')+
+ `<div class="row"><button class="pri" onclick="addCh()">＋ Новая глава</button><label class="btn" style="margin:0;color:var(--text);font-size:15px">Загрузить из Word или .txt<input type="file" accept=".docx,.txt" hidden onchange="importTxt(this)"></label></div>`}
+const blank=n=>({name:'Глава '+n,text:'',plan:'',done:false,history:[]});
+function addCh(){B.chapters.push(blank(B.chapters.length+1));save();openCh(B.chapters.length-1)}
+function move(i,d){const j=i+d;if(j<0||j>=B.chapters.length)return;[B.chapters[i],B.chapters[j]]=[B.chapters[j],B.chapters[i]];save();render()}
+function delCh(i){if(B.chapters.length<2)return toast('В книге должна остаться хотя бы одна глава');const b=B,[c]=b.chapters.splice(i,1);ci=0;save();render();toast('Глава удалена',()=>{b.chapters.splice(i,0,c);save();render()})}
+async function importTxt(el){const f=el.files[0];if(!f)return;let t;try{const buf=await f.arrayBuffer();if(/\.docx$/i.test(f.name))t=await docxText(buf);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1251').decode(buf)}}catch(e){return toast('Не получилось прочитать файл')}
+ const out=[];let cur={name:'',text:''};for(const l of t.replace(/\r/g,'').split('\n')){if(/^\s*(глава\s+\d+|пролог|эпилог)([.:—\s]|$)/i.test(l)&&l.length<80){if(cur.text.trim())out.push(cur);cur={name:l.trim(),text:''}}else cur.text+=l+'\n'}
+ out.push(cur);if(!confirm(`Найдено глав: ${out.length}. Заменить текущий текст книги?`))return;B.chapters=out.map((c,i)=>({...blank(i+1),name:c.name||'Глава '+(i+1),text:c.text.trim()}));ci=0;save();render()}
+
+/* редактор */
+function snapshot(){const c=B.chapters[ci];if(c&&c.text.trim()&&c.history[0]?.text!==c.text){c.history.unshift({t:Date.now(),text:c.text});c.history.length=Math.min(10,c.history.length);later()}}
+function writeTab(){const c=B.chapters[ci];
+ $('#tab').innerHTML=`<div class="editor ${S.nopanel?'nopanel':''}"><nav class="chlist hide">${B.chapters.map((x,i)=>`<button class="${i==ci?'on':''}" onclick="openCh(${i})">${esc(x.name)||'Без названия'}</button>`).join('')}<button onclick="addCh()">＋ Новая глава</button></nav><div style="min-width:0"><div class="row hide pick" style="margin:0 0 10px"><select style="width:auto;flex:1" onchange="openCh(+this.value)">${B.chapters.map((x,i)=>`<option value="${i}" ${i==ci?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button onclick="addCh()">＋ Глава</button></div>
+ <input class="hide" value="${esc(c.name)}" placeholder="Название главы" oninput="B.chapters[ci].name=this.value;later()" style="font-weight:600;font-size:18px;margin-bottom:10px">
+ <textarea id="txt" spellcheck="true" lang="ru" placeholder="Каждый абзац и каждая реплика с новой строки…">${esc(c.text)}</textarea>
+ <div class="row"><span class="mut" id="cnt" style="flex:1"></span><button onclick="checkSheet()">${ic('check')} Проверить</button><button class="hide" onclick="S.nopanel=!S.nopanel;save();$('.editor').classList.toggle('nopanel')">${ic('side')}</button><button onclick="focusMode()" id="fbtn">⛶ Без отвлечений</button></div></div>
+ <div class="hide panel"><div class="card"><label style="margin-top:0">План этой главы</label><textarea rows="5" placeholder="Что должно произойти?" oninput="B.chapters[ci].plan=this.value;later()">${esc(c.plan)}</textarea>
+ <label><input type="checkbox" ${c.done?'checked':''} onchange="B.chapters[ci].done=this.checked;save()"> Глава готова</label>
+ <button style="width:100%" onclick="tidy()">Оформить тире и кавычки</button>
+ <label>Найти и заменить во всей книге</label><input id="find" placeholder="Найти"><input id="repl" placeholder="Заменить на" style="margin-top:6px"><button style="width:100%;margin-top:6px" onclick="replaceAll()">Заменить всё</button>
+ <label>Прошлые версии главы</label><select id="hist" onchange="revert(+this.value)"><option value="-1">Выбери, чтобы вернуть</option>${c.history.map((h,i)=>`<option value="${i}">${new Date(h.t).toLocaleString('ru')} · ${wc(h.text)} сл.</option>`).join('')}</select></div></div></div>`;
+ let prev=wc(c.text);const t=$('#txt');
+ const show=()=>$('#cnt').textContent=`Глава: ${wc(c.text)} · книга: ${words(B)} · сегодня: ${S.log[day()]||0} из ${S.daily}`;
+ t.oninput=()=>{c.text=t.value;const n=wc(c.text),k=day(),was=S.log[k]||0;S.log[k]=Math.max(0,was+n-prev);prev=n;if(was<S.daily&&S.log[k]>=S.daily)toast('Цель на сегодня выполнена ✓');show();later()};
+ /* вставка большого куска не считается написанным */
+ t.onpaste=()=>setTimeout(()=>{const k=day(),n=wc(t.value);S.log[k]=Math.max(0,(S.log[k]||0)-Math.max(0,n-before));prev=n;show();later()});
+ let before=prev;t.onbeforeinput=()=>before=wc(t.value);show()}
+function focusMode(){const on=document.body.classList.toggle('focus');$('#fbtn').textContent=on?'Выйти (Esc)':'⛶ Без отвлечений';if(on)$('#txt').focus()}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('focus'))focusMode()});
+function changeText(c,text){if(c.text!==text){c.history.unshift({t:Date.now(),text:c.text});c.history.length=Math.min(10,c.history.length);c.text=text}}
+function tidy(){const c=B.chapters[ci];changeText(c,c.text.replace(/^[ \t]*(--?|–)[ \t]+/gm,'— ').replace(/ (--?|–) /g,' — ').replace(/"([^"\n]*)"/g,'«$1»').replace(/\.\.\./g,'…').replace(/[ \t]{2,}/g,' '));save();render();toast('Готово. Старый вариант есть в прошлых версиях')}
+function replaceAll(){const f=$('#find').value,r=$('#repl').value;if(!f)return;let n=0;B.chapters.forEach(c=>{const p=c.text.split(f);n+=p.length-1;changeText(c,p.join(r))});save();render();toast('Заменено: '+n)}
+function revert(i){if(i<0)return;const c=B.chapters[ci];changeText(c,c.history[i].text);save();render();toast('Версия возвращена')}
+
+/* шторка (как в iOS) */
+function closeSheet(){$('.ov')?.remove();$('#print').innerHTML=''}
+function openSheet(title,html,wide){closeSheet();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sh ${wide?'wide':''}" role="dialog" aria-modal="true"><div class="shh"><b>${esc(title)}</b><button class="icon" aria-label="Закрыть" onclick="closeSheet()">✕</button></div>${html}</div>`;o.onclick=e=>{if(e.target==o)closeSheet()};document.body.append(o)}
+addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
+const rowBtn=(icon,title,sub,act)=>`<button onclick="${act}">${ic(icon)}<span>${title}${sub?`<small>${sub}</small>`:''}</span></button>`;
+const pick=id=>{B=S.books.find(b=>b.id==id)};
+function bookMenu(id){const b=S.books.find(x=>x.id==id);openSheet(b.title||'Книга',`<div class="group">${rowBtn('edit','Открыть','',`closeSheet();openBook('${id}')`)}${rowBtn('share','Экспорт и печать','PDF, обложка, EPUB, Word',`closeSheet();openBook('${id}');setTab('export')`)}${rowBtn('copy','Сделать копию книги','',`dupBook('${id}')`)}${rowBtn('down','Сохранить в файл','Чтобы перенести на другое устройство',`pick('${id}');oneBackup()`)}</div><div class="group">${rowBtn('trash','Удалить книгу','',`askRemove('${id}')`)}</div>`)}
+function askRemove(id){const b=S.books.find(x=>x.id==id);openSheet('Удалить книгу?',`<p>«${esc(b.title)}» · ${words(b)} слов. Книга пропадёт с этого устройства.</p><div class="acts"><button onclick="closeSheet()">Оставить</button><button class="pri" onclick="removeBook('${id}')">Удалить</button></div>`)}
+function removeBook(id){const i=S.books.findIndex(x=>x.id==id),[b]=S.books.splice(i,1);closeSheet();save();go('home');toast('Книга удалена',()=>{S.books.splice(i,0,b);save();render()})}
+function dupBook(id){const c=norm(JSON.parse(JSON.stringify(S.books.find(x=>x.id==id))));c.id=uid();c.uid='';c.title+=' (копия)';c.opened=Date.now();S.books.push(c);closeSheet();save();go('home');toast('Копия создана')}
+function oneBackup(){download(fname()+' (Inkline).json',new Blob([JSON.stringify([B])],{type:'application/json'}));closeSheet()}
+function txt(){download(fname()+'.txt',new Blob(['\ufeff'+B.chapters.map(c=>c.name+'\n\n'+c.text).join('\n\n\n')],{type:'text/plain'}))}
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>restore(i);i.click()}
+function exportTab(){$('#tab').innerHTML=`<div class="cols two"><div><div class="cap">Распечатать</div><div class="group">${rowBtn('two','Книга: 2 страницы на А4','Согнуть пополам и склеить',"printSheet('two')")}${rowBtn('book','Книга: брошюра','Двусторонняя печать',"printSheet('booklet')")}${rowBtn('page','Книга: страницы А5','По одной на лист',"printSheet('a5')")}${rowBtn('cover','Обложка','Передняя и задняя стороны',"printSheet('cover')")}${rowBtn('spine','Корешок','Полоска с клапанами',"printSheet('spine')")}</div></div>
+ <div><div class="cap">Сохранить файл</div><div class="group">${rowBtn('down','EPUB','Электронная книга','epub()')}${rowBtn('down','Обложка JPG','1600 × 2560','coverJpg()')}${rowBtn('down','Word','Текст для редактора или издательства','doc()')}${rowBtn('down','Простой текст','.txt','txt()')}${rowBtn('down','Копия книги','Всё вместе: главы, персонажи, обложка','oneBackup()')}</div>
+ <div class="cap">Опубликовать</div><div class="group">${rowBtn('share','Ridero, Google Play, Apple Books','Что нужно и куда загружать','pubSheet()')}</div></div></div>`}
+function printSheet(mode){const names={two:'2 страницы на А4',booklet:'Брошюра',a5:'Страницы А5',cover:'Обложка',spine:'Корешок'};
+ openSheet(names[mode],`${mode=='spine'?`<label style="margin-top:0">Толщина, мм (0 — посчитать; точнее измерить линейкой)</label><input type="number" min="0" max="60" value="${B.spine}" onchange="B.spine=+this.value||0;later();make('spine')">`:''}${mode=='booklet'?`<label style="margin:0 0 10px"><input type="checkbox" id="sig" checked onchange="make('booklet')"> Делить на тетради по 16 страниц</label>`:''}<div id="info" class="mut"></div><div id="preview" hidden></div>`,true);make(mode)}
+function pubSheet(){const site=(n,text,url)=>`<div class="group" style="padding:14px 16px"><b>${n}</b><p class="mut" style="margin:6px 0 10px">${text}</p><a class="btn" href="${url}" target="_blank" rel="noopener">Открыть сайт ›</a></div>`;
+ openSheet('Публикация',site('Ridero','Зарегистрируйся, создай книгу, загрузи текст и обложку, отправь на модерацию.','https://ridero.ru')+site('Google Play Books','Аккаунт продавца открывается не во всех странах: например, из Казахстана и России нельзя (на 26.12.2026). Нужно 18 лет.','https://play.google.com/books/publish/')+site('Apple Books','Нужен Apple ID, для продаж ещё договор и банковские данные. Загружаются EPUB и обложка.','https://authors.apple.com')+'<p class="mut">Сначала скачай файлы в разделе «Сохранить файл». Если тебе нет 18, договор оформляет родитель.</p>')}
+
+/* проверка текста */
+const LETTERS='\\p{L}';
+function localCheck(t){const out=[],add=(re,message,fix)=>{for(const m of t.matchAll(re)){const r=fix(m);if(r!==null)out.push({offset:m.index,length:m[0].length,message,values:[r]})}};
+ add(/(?<=\S)[ \t]{2,}(?=\S)/g,'Несколько пробелов подряд',()=>' ');
+ add(/[ \t]+(?=[,.!?;:…](?![)\]]))/g,'Пробел перед знаком препинания',()=>'');
+ add(/[,;!?](?=\p{L})/gu,'Нет пробела после знака',m=>m[0]+' ');
+ add(/(?<![\p{L}-])(\p{L}+)[ \t]+\1(?![\p{L}-])/giu,'Слово повторяется',m=>m[1]);
+ add(/(?<=\p{L}{3}[.!?] )\p{Ll}/gu,'Предложение с маленькой буквы',m=>m[0].toUpperCase());
+ add(/^[ \t]*-[ \t]+/gm,'В репликах нужно длинное тире',()=>'— ');
+ return out}
+/* режем главу на куски по абзацам: у сервиса есть предел на размер запроса */
+function chunks(t,max=7000){const out=[];let start=0;while(start<t.length){let end=Math.min(t.length,start+max);if(end<t.length){const cut=Math.max(t.lastIndexOf('\n',end),t.lastIndexOf(' ',end));if(cut>start)end=cut+1}out.push([start,t.slice(start,end)]);start=end}return out}
+let issues=[],saved=false,checked=null,busy=false;
+function checkSheet(){const c=B.chapters[ci];checked=c;saved=false;issues=localCheck(c.text);
+ openSheet('Проверка: '+c.name,`<p class="mut" style="margin-top:0">Пробелы, повторы и тире проверяются на устройстве. Для орфографии и запятых текст этой главы нужно отправить в интернет, на сервис languagetool.org.</p>
+ <button class="pri" style="width:100%" id="online" onclick="onlineCheck()">Проверить орфографию онлайн</button><div id="status" class="mut" style="margin-top:8px"></div><div id="issues"></div>`,true);drawIssues()}
+async function onlineCheck(){const c=checked,text=c.text,btn=$('#online'),st=$('#status');if(busy)return;busy=true;btn.disabled=true;
+ try{const found=[],parts=chunks(text);for(let i=0;i<parts.length;i++){st.textContent=`Проверяю часть ${i+1} из ${parts.length}…`;const[start,part]=parts[i];
+   const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({text:part,language:'ru-RU'})});
+   if(!r.ok)throw new Error(r.status==429?'Слишком много проверок подряд. Подожди минуту.':'Сервис ответил ошибкой '+r.status);
+   for(const m of (await r.json()).matches||[]){const word=part.substr(m.offset,m.length);if(!S.dict.includes(word.toLowerCase()))found.push({offset:start+m.offset,length:m.length,message:str(m.message),values:arr(m.replacements).slice(0,4).map(x=>str(x.value)),spell:m.rule?.issueType=='misspelling'})}}
+  if(!st.isConnected)return;if(c.text!==text){st.textContent='Текст изменился, запусти проверку ещё раз.';return}
+  const local=localCheck(text).filter(a=>!found.some(b=>a.offset<b.offset+b.length&&b.offset<a.offset+a.length));issues=[...local,...found].sort((a,b)=>a.offset-b.offset);st.textContent='Орфография проверена.';drawIssues()}
+ catch(e){if(st.isConnected)st.textContent=e instanceof TypeError?'Не получилось связаться с сервисом. Проверь интернет.':e.message}
+ finally{busy=false;btn.disabled=false}}
+function drawIssues(){const t=checked.text,box=$('#issues');issues.sort((a,b)=>a.offset-b.offset);
+ box.innerHTML=(issues.length?`<div class="cap" style="margin-top:14px">Замечаний: ${issues.length}</div>`:'<p>Замечаний нет ✓</p>')+issues.slice(0,60).map((m,i)=>`<div class="issue"><div>…${esc(t.slice(Math.max(0,m.offset-35),m.offset))}<mark>${esc(t.substr(m.offset,m.length))}</mark>${esc(t.slice(m.offset+m.length,m.offset+m.length+35))}…</div><div class="mut">${esc(m.message)}</div>
+ <div class="row">${m.values.map((v,j)=>`<button class="${j?'':'pri'}" onclick="applyFix(${i},${j})">${v===''?'Убрать':v.trim()===''?'Один пробел':m.message=='Нет пробела после знака'?'Добавить пробел':esc(v)}</button>`).join('')}<button onclick="issues.splice(${i},1);drawIssues()">Пропустить</button>${m.spell?`<button onclick="learn(${i})">В словарь</button>`:''}</div></div>`).join('')}
+function applyFix(i,j){const m=issues[i],c=checked,v=m.values[j];if(!saved){c.history.unshift({t:Date.now(),text:c.text});c.history.length=Math.min(10,c.history.length);saved=true}
+ const end=m.offset+m.length,d=v.length-m.length;c.text=c.text.slice(0,m.offset)+v+c.text.slice(end);
+ issues.splice(i,1);issues=issues.filter(x=>x.offset+x.length<=m.offset||x.offset>=end);for(const x of issues)if(x.offset>=end)x.offset+=d;
+ const t=$('#txt');if(t)t.value=c.text;later();drawIssues()}
+function learn(i){const w=checked.text.substr(issues[i].offset,issues[i].length).toLowerCase();S.dict.push(w);issues=issues.filter(x=>checked.text.substr(x.offset,x.length).toLowerCase()!=w);save();drawIssues()}
+
+/* чтение Word (.docx): это zip-архив, внутри word/document.xml */
+async function docxText(buf){const v=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+ let p=v.getUint32(e+16,true);for(let k=v.getUint16(e+10,true);k>0;k--){const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),off=v.getUint32(p+42,true);
+  if(new TextDecoder().decode(u.subarray(p+46,p+46+n))=='word/document.xml'){const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);let data=u.subarray(start,start+size);
+   if(method==8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+   const xml=new DOMParser().parseFromString(new TextDecoder().decode(data),'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+   return[...xml.getElementsByTagNameNS(W,'p')].map(x=>[...x.getElementsByTagNameNS(W,'*')].map(y=>y.localName=='t'?y.textContent:y.localName=='br'?'\n':y.localName=='tab'&&y.parentNode.localName=='r'?' ':'').join('')).join('\n')}
+  p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+ throw 0}
+
+/* план, заметки, персонажи */
+function planTab(){$('#tab').innerHTML=`<div class="card"><h2>Заметки о книге</h2><textarea rows="8" placeholder="Идея, тема, финал, детали, которые нельзя забыть…" oninput="B.notes=this.value;later()">${esc(B.notes)}</textarea></div>
+ <h2>План сюжета по главам</h2><div class="cols">${B.chapters.map((c,i)=>`<div class="card"><b>${esc(c.name)}</b><textarea rows="5" style="margin-top:8px" placeholder="Что происходит" oninput="B.chapters[${i}].plan=this.value;later()">${esc(c.plan)}</textarea></div>`).join('')}</div><div class="row"><button class="pri" onclick="B.chapters.push(blank(B.chapters.length+1));save();render()">＋ Глава в план</button></div>`}
+function charsTab(){const f=(i,k,p)=>`<input style="margin-top:8px" placeholder="${p}" value="${esc(B.chars[i][k])}" oninput="B.chars[${i}].${k}=this.value;later()">`;
+ $('#tab').innerHTML=`<div class="row" style="margin:0 0 14px"><button class="pri" onclick="B.chars.push({name:'',role:'',age:'',look:'',story:''});save();render()">＋ Персонаж</button></div><div class="cols">${B.chars.map((c,i)=>`<div class="card">${f(i,'name','Имя')}${f(i,'role','Роль в истории')}${f(i,'age','Возраст')}${f(i,'look','Внешность')}<textarea rows="4" style="margin-top:8px" placeholder="Характер, прошлое, чего хочет" oninput="B.chars[${i}].story=this.value;later()">${esc(c.story)}</textarea><div class="row"><button onclick="delChar(${i})">Удалить</button></div></div>`).join('')}</div>${B.chars.length?'':`<div class="card empty"><div class="fan"><span>?</span><span>Герой</span><span>?</span></div><h2>Персонажей пока нет</h2><p class="mut">Запиши имя, характер и внешность, чтобы не путаться в деталях.</p></div>`}`}
+function delChar(i){const b=B,[c]=b.chars.splice(i,1);save();render();toast('Персонаж удалён',()=>{b.chars.splice(i,0,c);save();render()})}
+
+/* копии и цель */
+function dataView(){const last=[...Array(7)].map((_,i)=>{const d=new Date;d.setDate(d.getDate()-6+i);return[d.toLocaleDateString('ru',{weekday:'short'}),S.log[day(d)]||0]}),max=Math.max(S.daily,...last.map(x=>x[1]));
+ $('#main').innerHTML=`<div class="card"><h2>Цель на день</h2><input type="number" min="50" step="50" value="${S.daily}" onchange="S.daily=Math.max(1,+this.value||500);save()"><h2>Последние 7 дней</h2><div class="chart">${last.map(([d,n])=>`<div>${n}<i style="height:${n/max*60}px"></i>${d}</div>`).join('')}</div></div>
+ <div class="card" style="margin-top:16px"><h2>Копии книг</h2><p class="mut">Книги хранятся только в этом браузере. Если очистить его данные, они пропадут, поэтому скачивай копию.</p><div class="row"><button class="pri" onclick="backup()">Скачать копию</button><label class="btn" style="margin:0;color:var(--text);font-size:15px">Открыть копию<input type="file" accept=".json" hidden onchange="restore(this)"></label></div></div>`}
+function backup(){S.backup=Date.now();save();download('Inkline копия.json',new Blob([JSON.stringify(S.books)],{type:'application/json'}))}
+async function restore(el){try{const d=JSON.parse(await el.files[0].text());if(!Array.isArray(d)||!d.every(b=>b&&Array.isArray(b.chapters)))throw 0;
+ d.map(norm).forEach(b=>{if(S.books.some(x=>x.id==b.id))b.id=uid();S.books.push(b)});save();go('home');toast('Книг добавлено: '+d.length)}catch(e){toast('Это не копия из Inkline')}}
+
+/* оформление */
+const field=(k,l,ph='')=>`<label>${l}</label><input value="${esc(B[k])}" placeholder="${ph}" oninput="B.${k}=this.value;later()">`;
+const area=(k,l,ph)=>`<label>${l}</label><textarea rows="6" placeholder="${ph}" oninput="B.${k}=this.value;later()">${esc(B[k])}</textarea>`;
+function designTab(){$('#tab').innerHTML=`<div class="cols two"><div class="card"><h2>Титульный лист</h2>${field('title','Название')}${field('author','Автор')}${field('note','Пометка','Например: тестовый экземпляр')}${field('year','Год')}
+ <label>Сколько слов планируешь в книге</label><input type="number" min="100" step="500" value="${B.goal}" onchange="B.goal=Math.max(1,+this.value||20000);save();render()">${area('preface','От автора','О чём ты думал, когда писал эту книгу')}</div>
+ <div class="card"><h2>Обложка</h2><label>Картинка передней стороны (лучше от 1600×2560)</label><input type="file" accept="image/png,image/jpeg" onchange="setCover(this)">
+ ${B.cover?`<div class="thumb" style="width:170px;margin-top:10px"><img src="${B.cover}" alt=""></div><button onclick="B.cover='';save();render()">Убрать картинку</button>`:''}
+ <label><input type="checkbox" ${B.coverText?'checked':''} onchange="B.coverText=this.checked;save()"> Писать название и автора поверх картинки</label>${area('about','Описание на задней стороне','Коротко, без спойлеров')}
+ </div></div>`}
+function setCover(el){const f=el.files[0];if(!f)return;const b=B,r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,2800/im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b.cover=c.toDataURL('image/jpeg',.93);save();if(B==b)render();if(im.height<1600)toast('Картинка маленькая, на печати будет размыто')};im.src=r.result};r.readAsDataURL(f)}
+/* разбивка на страницы */
+const paras=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
+async function paginate(){await document.fonts.ready;const box=$('#measure .body'),pages=[];box.innerHTML='';
+const over=()=>box.scrollHeight>box.clientHeight+1;
+const flush=()=>{if(box.innerHTML){pages.push(box.innerHTML);box.innerHTML=''}};
+const add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};
+function para(text,cls=''){let w=text.split(/\s+/),first=true;
+ while(w.length){const e=add('p',cls+(first?'':' cont'),w.join(' '));if(!over())return;
+  let lo=0,hi=w.length-1;while(lo<hi){const m=(lo+hi+1)>>1;e.textContent=w.slice(0,m).join(' ');over()?hi=m-1:lo=m}
+  if(lo){e.textContent=w.slice(0,lo).join(' ');e.classList.add('split');w=w.slice(lo);first=false}else{e.remove();if(!box.innerHTML){add('p',cls,w.join(' '));flush();return}}
+  flush()}}
+function head(t,first){const e=add('h3','',t);if(!first)e.style.marginTop='14pt';const probe=add('p','','а а');probe.innerHTML='а<br>а';const bad=over();probe.remove();if(bad){e.remove();flush();e.style.marginTop='';box.append(e)}}
+ const front=[];
+ if(B.preface.trim()){head('От автора',true);paras(B.preface).forEach(p=>para(p));if(B.author)para(B.author,'sign');flush();front.push(...pages.splice(0))}
+ B.chapters.forEach(c=>{head(c.name,!box.innerHTML);paras(c.text).forEach(p=>para(p))});flush();
+ return{front,body:pages}}
+function titlePage(){return`<div class="tp" style="top:28mm;font-size:14pt">${esc(B.author)}</div><div class="tp" style="top:78mm;font-size:24pt;line-height:28pt;font-weight:bold">${esc(B.title)}</div><div class="tp" style="top:115mm">${esc(B.note)}</div><div class="tp" style="bottom:18mm">${esc(B.year)}</div>`}
+async function bookPages(){const{front,body}=await paginate();const f=[titlePage(),...front.map(h=>`<div class="body" lang="ru">${h}</div>`)];if(f.length%2)f.push('');
+return[...f,...body.map((h,i)=>`<div class="body" lang="ru">${h}</div><div class="num">${i+1}</div>`)]}
+const pg=h=>`<div class="pg">${h||''}</div>`;
+const sheet=(h,a5)=>`<div class="sheet${a5?' a5':''}">${h}</div>`;
+
+/* печать */
+let pageCount=0;
+async function make(mode){const info=$('#info');info.textContent='Считаю страницы…';$('#print').innerHTML='';
+ document.querySelectorAll('.opts button').forEach(x=>x.classList.toggle('on',x.dataset.m==mode));
+ let out='',tip='',a5=false;
+ if(mode=='cover'){out=sheet(half(false)+half(true)+'<div class="cut"></div>');tip='Слева задняя сторона, справа передняя. Разрежь по пунктиру и приклей поверх клапанов корешка.'}
+ else{const P=await bookPages();pageCount=P.length;
+  if(mode=='spine'){const s=B.spine||Math.max(3,Math.round(P.length/2*.1));out=sheet(spine(s));tip=`Корешок ${s} мм и два клапана по 10 мм. Вырежи по краям чёрной полосы, согни по меткам.`}
+  if(mode=='a5'){a5=true;out=P.map(h=>sheet(pg(h),true)).join('');tip=`Страниц: ${P.length}. Бумага А5.`}
+  if(mode=='two'){for(let i=0;i<P.length;i+=2)out+=sheet(pg(P[i])+pg(P[i+1]));tip=`Листов А4: ${Math.ceil(P.length/2)}. Печать с ОДНОЙ стороны. Согни каждый лист текстом наружу, сложи открытыми краями к корешку и склей.`}
+  if(mode=='booklet'){const size=$('#sig').checked?16:Math.ceil(P.length/4)*4;let n=0;
+   for(let s=0;s<P.length;s+=size){const q=P.slice(s,s+size);while(q.length%4)q.push('');const L=q.length;for(let i=0;i<L/4;i++){out+=sheet(pg(q[L-1-2*i])+pg(q[2*i]))+sheet(pg(q[2*i+1])+pg(q[L-2-2*i]));n++}}
+   tip=`Листов А4: ${n}. Печать с двух сторон, переворот по КОРОТКОМУ краю. Каждую тетрадь (до 4 листов) сложи пополам и скрепи по сгибу.`}}
+ $('#pagecss').textContent=`@page{size:${a5?'148.5mm':'297mm'} 210mm;margin:0}`;
+ $('#print').innerHTML=out;const v=$('#preview');v.hidden=false;v.innerHTML=out;
+ info.innerHTML=`<div class="acts" style="margin-bottom:10px"><button class="pri" onclick="print()">Печать / сохранить PDF</button></div>${esc(tip)}<br>В окне печати: бумага ${a5?'А5':'А4, альбомная'}, масштаб 100%, поля «нет», колонтитулы выключить, «фоновая графика» включена. Можно выбрать «Сохранить как PDF».`}
+function half(front){const img=B.cover?`<img class="bg" src="${B.cover}" style="${front?'':'filter:brightness(.25) blur(2px)'}">`:'';
+ if(front)return`<div class="half">${img}${B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;text-shadow:0 0 6px #000">${esc(B.author)}</div><div style="top:40mm;font-size:34pt;line-height:1.15;font-weight:bold;text-shadow:0 0 8px #000">${esc(B.title)}</div>`:''}</div>`;
+ return`<div class="half">${img}<div style="top:40mm;font-size:12pt;line-height:1.6">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div style="bottom:16mm;font-size:10pt">${esc(B.author)} · ${esc(B.year)}</div></div>`}
+function spine(s){const w=s+20,x=25,size=Math.min(s*.65,7);
+ return`<div class="spine" style="left:${x}mm;width:${w}mm"><span style="font-size:${size}mm">${esc(B.title)}&emsp;·&emsp;${esc(B.author)}</span></div>`+[x+10,x+10+s].map(p=>`<i class="tick" style="left:${p}mm;top:0"></i><i class="tick" style="left:${p}mm;bottom:0"></i>`).join('')}
+
+function coverCanvas(){return new Promise(res=>{const c=document.createElement('canvas');c.width=1600;c.height=2560;const x=c.getContext('2d');
+ const done=()=>{if(B.coverText||!B.cover){x.textAlign='center';x.fillStyle='#eee';x.shadowColor='#000';x.shadowBlur=20;x.font='70px Georgia,serif';x.fillText(B.author,800,220,1400);x.font='bold 160px Georgia,serif';let line='',y=600;for(const w of B.title.split(' ')){if(line&&x.measureText(line+' '+w).width>1400){x.fillText(line,800,y,1450);y+=190;line=w}else line=line?line+' '+w:w}x.fillText(line,800,y,1450)}res(c)};
+ x.fillStyle='#141414';x.fillRect(0,0,1600,2560);if(!B.cover)return done();const i=new Image;i.onload=()=>{const k=Math.max(1600/i.width,2560/i.height);x.drawImage(i,(1600-i.width*k)/2,(2560-i.height*k)/2,i.width*k,i.height*k);done()};i.src=B.cover})}
+const jpgBlob=async()=>{const c=await coverCanvas();return new Promise(r=>c.toBlob(r,'image/jpeg',.92))};
+async function coverJpg(){download(fname()+' обложка.jpg',await jpgBlob())}
+const clean=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+const X=s=>esc(clean(s));
+function doc(){const h=`<html><head><meta charset="utf-8"></head><body><h1>${X(B.title)}</h1><p>${X(B.author)}</p>${B.chapters.map(c=>`<h2>${X(c.name)}</h2>${paras(c.text).map(p=>`<p>${X(p)}</p>`).join('')}`).join('')}</body></html>`;download(fname()+'.doc',new Blob(['\ufeff',h],{type:'application/msword'}))}
+/* EPUB = zip без сжатия */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){const enc=new TextEncoder,parts=[],dir=[];let off=0;
+ for(const[name,data]of files){const n=enc.encode(name),d=typeof data=='string'?enc.encode(data):data;let c=~0;for(const b of d)c=CRC[(c^b)&255]^(c>>>8);c=~c>>>0;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(14,0x21,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  parts.push(h,n,d);dir.push(e,n);off+=30+n.length+d.length}
+ const size=dir.reduce((s,p)=>s+p.byteLength,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,size,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...dir,z],{type:'application/epub+zip'})}
+async function epub(){const jpg=new Uint8Array(await(await jpgBlob()).arrayBuffer());
+ const page=(t,body)=>`<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ru" xml:lang="ru"><head><title>${X(t)}</title><link rel="stylesheet" href="s.css"/></head><body>${body}</body></html>`;
+ const P=t=>paras(clean(t)).map(p=>`<p>${X(p)}</p>`).join('');
+ const docs=[['title','Титульный лист',`<h1>${X(B.title)}</h1><h2>${X(B.author)}</h2><h2>${X(B.note)} ${X(B.year)}</h2>`]];
+ if(B.preface.trim())docs.push(['preface','От автора',`<h2>От автора</h2>${P(B.preface)}`]);
+ B.chapters.forEach((c,i)=>docs.push(['ch'+(i+1),c.name||'Глава '+(i+1),`<h2>${X(c.name||'Глава '+(i+1))}</h2>${P(c.text)}`]));
+ B.uid=B.uid||'urn:uuid:'+'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));save();
+ const nav=page('Содержание',`<nav epub:type="toc"><h2>Содержание</h2><ol>${docs.map(d=>`<li><a href="${d[0]}.xhtml">${X(d[1])}</a></li>`).join('')}</ol></nav>`);
+ const opf=`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${B.uid.replace(/[^\w:-]/g,'')}</dc:identifier><dc:title>${X(B.title)}</dc:title><dc:creator>${X(B.author||'Автор')}</dc:creator><dc:language>ru</dc:language><meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="s.css" media-type="text/css"/><item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>${docs.map(d=>`<item id="${d[0]}" href="${d[0]}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${docs.map(d=>`<itemref idref="${d[0]}"/>`).join('')}</spine></package>`;
+ download(fname()+'.epub',zip([['mimetype','application/epub+zip'],['META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],['OEBPS/c.opf',opf],['OEBPS/nav.xhtml',nav],['OEBPS/s.css','h1,h2{text-align:center}p{margin:0;text-indent:1.5em;text-align:justify}'],['OEBPS/cover.jpg',jpg],...docs.map(d=>['OEBPS/'+d[0]+'.xhtml',page(d[1],d[2])])]))}
+load();
+</script></body></html>
