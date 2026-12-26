@@ -130,9 +130,16 @@ async function sync(manual){if(!cfg?.token||syncing)return;syncing=true;
  catch(e){syncNote='Не получилось: '+e.message;if(manual)render()}finally{syncing=false}}
 const saveLocal=save;let syncTimer;save=function(){saveLocal.apply(this,arguments);clearTimeout(syncTimer);syncTimer=setTimeout(sync,15000)};
 document.addEventListener('visibilitychange',()=>sync());
-function connect(){const token=$('#tok').value.trim();if(!token)return;cfg={token,base:{}};kv().put(cfg,'sync');syncNote='Подключаюсь…';render();sync(true)}
-function disconnect(){cfg=null;kv().delete('sync');syncNote='';render()}
-function syncCard(){if(view!='home'||$('#sync'))return;$('main')?.insertAdjacentHTML('beforeend',`<div class="card" id="sync" style="margin-top:16px"><b>ПК и телефон</b>${cfg?`<p class="mut">${esc(syncNote||'Подключено')}</p><div class="row"><button class="pri" onclick="sync(true)">Синхронизировать</button><button onclick="disconnect()">Отключить</button></div>`:`<p class="mut">Книги будут храниться в секретном gist на твоём GitHub. Создай токен только с правом «gist» и вставь его на обоих устройствах.</p><p><a href="https://github.com/settings/tokens/new?scopes=gist&description=Inkline" target="_blank" rel="noopener">Создать токен ›</a></p><input id="tok" type="password" placeholder="ghp_…"><button style="margin-top:8px" onclick="connect()">Подключить</button>`}</div>`)}
+function connect(){const token=$('#tok').value.trim();if(!token)return toast('Сначала вставь токен');cfg={token,base:{}};kv().put(cfg,'sync');syncNote='Подключаюсь…';closeSheet();render();sync(true)}
+function disconnect(){cfg=null;kv().delete('sync');syncNote='';closeSheet();render()}
+document.head.appendChild(document.createElement('style')).textContent=`a{color:var(--text)}.step{display:flex;gap:12px;margin:0 0 18px}.step>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:13px}.step>div{flex:1;min-width:0}.step p{margin:3px 0 8px}.wide-btn{width:100%;text-align:center}`;
+const syncStep=(n,title,body)=>`<div class="step"><b>${n}</b><div><p>${title}</p>${body}</div></div>`;
+function syncSheet(){openSheet('ПК и телефон',cfg?`<p class="mut">${esc(syncNote||'Подключено')}</p><button class="pri wide-btn" onclick="closeSheet();sync(true)">Синхронизировать сейчас</button><button class="wide-btn" style="margin-top:8px" onclick="disconnect()">Отключить это устройство</button>`:
+ `<p class="mut" style="margin-bottom:18px">Начни на компьютере, продолжи на телефоне. Настроить нужно один раз на каждом устройстве.</p>`+
+ syncStep(1,'Получи ключ на GitHub. Внизу той страницы нажми Generate token и скопируй его.','<a class="btn" href="https://github.com/settings/tokens/new?scopes=gist&description=Inkline" target="_blank" rel="noopener">Открыть GitHub ›</a>')+
+ syncStep(2,'Вставь ключ сюда. Никому его не показывай.','<input id="tok" type="password" placeholder="ghp_…" autocomplete="off">')+
+ `<button class="pri wide-btn" onclick="connect()">Подключить</button>`)}
+function syncCard(){if(view!='home'||$('#sync'))return;$('main')?.insertAdjacentHTML('beforeend',`<div class="group" id="sync" style="margin-top:16px">${rowBtn('share','ПК и телефон',esc(cfg?syncNote||'Подключено':'Не подключено'),'syncSheet()')}</div>`)}
 const renderSync=render;render=function(){renderSync();syncCard();glassBar()};
 
 navigator.storage?.persist?.();
