@@ -55,10 +55,10 @@ body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .edi
 
 .dots{display:flex;gap:6px;justify-content:center;margin:18px 0}.dots i{width:7px;height:7px;border-radius:7px;background:var(--line)}.dots i.on{width:22px;background:var(--ink)}
 .chart{display:flex;gap:8px;align-items:flex-end;height:90px}.chart div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.chart i{display:block;background:var(--ink);border-radius:6px;min-height:4px;margin-bottom:4px}
-@media(max-width:860px){.shell{display:block}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}aside .logo{width:100%;padding-bottom:0}aside .sp{display:none}.editor{grid-template-columns:1fr}#txt{padding:20px}main{padding:14px}}
+@media(max-width:860px){.shell{display:block}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}aside .logo{width:100%;padding-bottom:0}aside .sp{display:none}.editor{grid-template-columns:1fr}main{padding:14px}}
 /* страницы книги */
 #measure{position:absolute;left:-9999px;top:0;visibility:hidden}
-.pg,.body{color:#000;font-family:"Times New Roman","Liberation Serif",serif;font-size:11.5pt;line-height:15.3pt}
+.pg,.body{color:#000;font-family:InkSerif,"Times New Roman",serif;font-kerning:none;font-variant-ligatures:none;font-size:11.5pt;line-height:15.3pt}
 .pg{width:148.5mm;height:209.6mm;position:relative;background:#fff;overflow:hidden;flex:none}
 .body{position:absolute;left:22mm;right:16mm;top:17mm;height:173mm;overflow:hidden}
 #measure .body{position:static;width:110.5mm;height:173mm}
@@ -69,7 +69,7 @@ body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .edi
 .num{position:absolute;bottom:8mm;left:22mm;right:16mm;text-align:center}
 .tp{position:absolute;left:12mm;right:12mm;text-align:center}
 .sheet{display:flex;width:297mm;height:209.6mm;background:#fff;overflow:hidden;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet.a5{width:148.5mm}
+.sheet.a5{width:148mm}
 .cut{position:absolute;left:148.5mm;top:0;bottom:0;border-left:1px dashed #999}
 .half{width:148.5mm;height:209.6mm;position:relative;overflow:hidden;background:#141414;color:#eee;font-family:Georgia,serif;text-align:center;flex:none}
 .half img.bg{position:absolute;width:100%;height:100%;object-fit:cover;left:0;top:0}
@@ -80,6 +80,10 @@ body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .edi
 #preview{background:var(--fill);border-radius:14px;padding:14px;margin-top:16px;overflow:auto;max-height:75vh}
 #preview .sheet{zoom:.5;margin:0 auto 24px}
 @media(max-width:700px){#preview .sheet{zoom:.28}}
+.body.even,.num.even{left:16mm;right:22mm}
+#txt{background:var(--fill);border-radius:14px;min-height:56vh;padding:28px max(18px,calc(50% - 17em));font:18px/1.6 InkSerif,"Times New Roman",serif;outline:none;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
+#txt:focus{box-shadow:0 0 0 1.5px var(--ink)}#txt p{margin:0;text-indent:2em;min-height:1.6em}
+#txt.empty-text p:first-child::before{content:"Начни писать. Enter — новый абзац.";color:var(--mut)}
 #print{display:none}
 @media print{body{background:#fff}#app,#measure,.toast{display:none!important}#print{display:block}#print .sheet{break-after:page}#print .sheet:last-child{break-after:auto}}
 
@@ -91,7 +95,7 @@ body.focus aside,body.focus .hide{display:none}body.focus .shell,body.focus .edi
 .more>div{position:absolute;right:0;top:40px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.22);width:180px}
 .more>div button{display:block;width:100%;text-align:left;border:0;border-radius:10px}.more>div button:hover{background:var(--fill)}
 .editor{grid-template-columns:180px minmax(0,1fr) 240px}.editor.nopanel{grid-template-columns:180px minmax(0,1fr)}
-.more .ic{stroke-width:3;width:22px;height:22px}@media(min-width:861px){#txt{padding:28px 32px;min-height:calc(100vh - 290px)}}.editor.nopanel .panel{display:none}
+.more .ic{stroke-width:3;width:22px;height:22px}@media(min-width:861px){#txt{min-height:calc(100vh - 290px)}}.editor.nopanel .panel{display:none}
 .chlist{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .chlist button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chlist button.on{background:var(--ink);color:var(--paper)}
 .pick{display:none}.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
@@ -118,7 +122,7 @@ input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit
  .hero .ring{width:88px;height:88px}.hero .ring span{width:74px;height:74px;font-size:20px}.hero>div:last-child .mut{font-size:11px}
  .editor,.editor.nopanel{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}
  .cols,.cols.two{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr 1fr}
- input,textarea,select{font-size:16px}#txt{min-height:56vh;font-size:18px;padding:18px}
+ input,textarea,select{font-size:16px}
  .head h1{font-size:20px}
 }
 @media(max-width:420px){.hero.home{flex-wrap:wrap}}
@@ -162,6 +166,7 @@ input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit
 .note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
 </style><style id="pagecss"></style></head><body>
 <div id="app"></div><div id="measure"><div class="body" lang="ru"></div></div><div id="print"></div>
+<script src="vendor/jspdf.umd.min.js"></script><script src="vendor/fonts.js"></script><script src="export.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,18 +273,18 @@ function snapshot(){const c=B.chapters[ci];if(c&&c.text.trim()&&c.history[0]?.te
 function writeTab(){const c=B.chapters[ci];
  $('#tab').innerHTML=`<div class="editor ${S.nopanel?'nopanel':''}"><nav class="chlist hide">${B.chapters.map((x,i)=>`<button class="${i==ci?'on':''}" onclick="openCh(${i})">${esc(x.name)||'Без названия'}</button>`).join('')}<button onclick="addCh()">＋ Новая глава</button></nav><div style="min-width:0"><div class="row hide pick" style="margin:0 0 10px"><select style="width:auto;flex:1" onchange="openCh(+this.value)">${B.chapters.map((x,i)=>`<option value="${i}" ${i==ci?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button onclick="addCh()">＋ Глава</button></div>
  <input class="hide" value="${esc(c.name)}" placeholder="Название главы" oninput="B.chapters[ci].name=this.value;later()" style="font-weight:600;font-size:18px;margin-bottom:10px">
- <textarea id="txt" spellcheck="true" lang="ru" placeholder="Каждый абзац и каждая реплика с новой строки…">${esc(c.text)}</textarea>
+ <div id="txt" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" lang="ru" data-ph="Начни писать. Enter — новый абзац, красная строка появится сама."></div>
  <div class="row"><span class="mut" id="cnt" style="flex:1"></span><button onclick="checkSheet()">${ic('check')} Проверить</button><button class="hide" onclick="S.nopanel=!S.nopanel;save();$('.editor').classList.toggle('nopanel')">${ic('side')}</button><button onclick="focusMode()" id="fbtn">⛶ Без отвлечений</button></div></div>
  <div class="hide panel"><div class="card"><label style="margin-top:0">План этой главы</label><textarea rows="5" placeholder="Что должно произойти?" oninput="B.chapters[ci].plan=this.value;later()">${esc(c.plan)}</textarea>
  <label><input type="checkbox" ${c.done?'checked':''} onchange="B.chapters[ci].done=this.checked;save()"> Глава готова</label>
  <button style="width:100%" onclick="tidy()">Оформить тире и кавычки</button>
  <label>Найти и заменить во всей книге</label><input id="find" placeholder="Найти"><input id="repl" placeholder="Заменить на" style="margin-top:6px"><button style="width:100%;margin-top:6px" onclick="replaceAll()">Заменить всё</button>
  <label>Прошлые версии главы</label><select id="hist" onchange="revert(+this.value)"><option value="-1">Выбери, чтобы вернуть</option>${c.history.map((h,i)=>`<option value="${i}">${new Date(h.t).toLocaleString('ru')} · ${wc(h.text)} сл.</option>`).join('')}</select></div></div></div>`;
- let prev=wc(c.text);const t=$('#txt');
+ let prev=wc(c.text);const t=$('#txt');setupEditor(t,c.text);
  const show=()=>$('#cnt').textContent=`Глава: ${wc(c.text)} · книга: ${words(B)} · сегодня: ${S.log[day()]||0} из ${S.daily}`;
  t.oninput=()=>{c.text=t.value;const n=wc(c.text),k=day(),was=S.log[k]||0;S.log[k]=Math.max(0,was+n-prev);prev=n;if(was<S.daily&&S.log[k]>=S.daily)toast('Цель на сегодня выполнена ✓');show();later()};
  /* вставка большого куска не считается написанным */
- t.onpaste=()=>setTimeout(()=>{const k=day(),n=wc(t.value);S.log[k]=Math.max(0,(S.log[k]||0)-Math.max(0,n-before));prev=n;show();later()});
+ t.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\r/g,''));setTimeout(()=>{const k=day(),n=wc(t.value);S.log[k]=Math.max(0,(S.log[k]||0)-Math.max(0,n-before));prev=n;show();later()})};
  let before=prev;t.onbeforeinput=()=>before=wc(t.value);show()}
 function focusMode(){const on=document.body.classList.toggle('focus');$('#fbtn').textContent=on?'Выйти (Esc)':'⛶ Без отвлечений';if(on)$('#txt').focus()}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('focus'))focusMode()});
@@ -380,7 +385,7 @@ function designTab(){$('#tab').innerHTML=`<div class="cols two"><div class="card
 function setCover(el){const f=el.files[0];if(!f)return;const b=B,r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>{const k=Math.min(1,2800/im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b.cover=c.toDataURL('image/jpeg',.93);save();if(B==b)render();if(im.height<1600)toast('Картинка маленькая, на печати будет размыто')};im.src=r.result};r.readAsDataURL(f)}
 /* разбивка на страницы */
 const paras=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
-async function paginate(){await document.fonts.ready;const box=$('#measure .body'),pages=[];box.innerHTML='';
+async function paginate(){await inkFonts();await document.fonts.ready;const box=$('#measure .body'),pages=[];box.innerHTML='';
 const over=()=>box.scrollHeight>box.clientHeight+1;
 const flush=()=>{if(box.innerHTML){pages.push(box.innerHTML);box.innerHTML=''}};
 const add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};
@@ -396,7 +401,9 @@ function head(t,first){const e=add('h3','',t);if(!first)e.style.marginTop='14pt'
  return{front,body:pages}}
 function titlePage(){return`<div class="tp" style="top:28mm;font-size:14pt">${esc(B.author)}</div><div class="tp" style="top:78mm;font-size:24pt;line-height:28pt;font-weight:bold">${esc(B.title)}</div><div class="tp" style="top:115mm">${esc(B.note)}</div><div class="tp" style="bottom:18mm">${esc(B.year)}</div>`}
 async function bookPages(){const{front,body}=await paginate();const f=[titlePage(),...front.map(h=>`<div class="body" lang="ru">${h}</div>`)];if(f.length%2)f.push('');
-return[...f,...body.map((h,i)=>`<div class="body" lang="ru">${h}</div><div class="num">${i+1}</div>`)]}
+const all=[...f,...body.map((h,i)=>`<div class="body" lang="ru">${h}</div><div class="num">${i+1}</div>`)];
+/* чётные страницы — левые: широкое поле (корешок) у них справа */
+return all.map((h,i)=>i%2?h.replace(/class="(body|num)"/g,'class="$1 even"'):h)}
 const pg=h=>`<div class="pg">${h||''}</div>`;
 const sheet=(h,a5)=>`<div class="sheet${a5?' a5':''}">${h}</div>`;
 
@@ -413,9 +420,9 @@ async function make(mode){const info=$('#info');info.textContent='Считаю �
   if(mode=='booklet'){const size=$('#sig').checked?16:Math.ceil(P.length/4)*4;let n=0;
    for(let s=0;s<P.length;s+=size){const q=P.slice(s,s+size);while(q.length%4)q.push('');const L=q.length;for(let i=0;i<L/4;i++){out+=sheet(pg(q[L-1-2*i])+pg(q[2*i]))+sheet(pg(q[2*i+1])+pg(q[L-2-2*i]));n++}}
    tip=`Листов А4: ${n}. Печать с двух сторон, переворот по КОРОТКОМУ краю. Каждую тетрадь (до 4 листов) сложи пополам и скрепи по сгибу.`}}
- $('#pagecss').textContent=`@page{size:${a5?'148.5mm':'297mm'} 210mm;margin:0}`;
+ $('#pagecss').textContent=`@page{size:${a5?'148mm':'297mm'} 210mm;margin:0}`;
  $('#print').innerHTML=out;const v=$('#preview');v.hidden=false;v.innerHTML=out;
- info.innerHTML=`<div class="acts" style="margin-bottom:10px"><button class="pri" onclick="print()">Печать / сохранить PDF</button></div>${esc(tip)}<br>В окне печати: бумага ${a5?'А5':'А4, альбомная'}, масштаб 100%, поля «нет», колонтитулы выключить, «фоновая графика» включена. Можно выбрать «Сохранить как PDF».`}
+ info.innerHTML=`<div class="acts" style="margin-bottom:10px"><button class="pri" onclick="print()">Печать</button>${mode=='cover'||mode=='spine'?'':` <button id="pdfbtn" onclick="savePdf('${mode}')">Скачать PDF</button>`}</div>${esc(tip)}<br>В окне печати: бумага ${a5?'А5':'А4, альбомная'}, масштаб 100%, поля «нет», колонтитулы выключить, «фоновая графика» включена. Можно выбрать «Сохранить как PDF».`}
 function half(front){const img=B.cover?`<img class="bg" src="${B.cover}" style="${front?'':'filter:brightness(.25) blur(2px)'}">`:'';
  if(front)return`<div class="half">${img}${B.coverText||!B.cover?`<div style="top:14mm;font-size:14pt;letter-spacing:.15em;text-shadow:0 0 6px #000">${esc(B.author)}</div><div style="top:40mm;font-size:34pt;line-height:1.15;font-weight:bold;text-shadow:0 0 8px #000">${esc(B.title)}</div>`:''}</div>`;
  return`<div class="half">${img}<div style="top:40mm;font-size:12pt;line-height:1.6">${paras(B.about).map(p=>`<p>${esc(p)}</p>`).join('')}</div><div style="bottom:16mm;font-size:10pt">${esc(B.author)} · ${esc(B.year)}</div></div>`}
@@ -429,7 +436,6 @@ const jpgBlob=async()=>{const c=await coverCanvas();return new Promise(r=>c.toBl
 async function coverJpg(){download(fname()+' обложка.jpg',await jpgBlob())}
 const clean=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
 const X=s=>esc(clean(s));
-function doc(){const h=`<html><head><meta charset="utf-8"></head><body><h1>${X(B.title)}</h1><p>${X(B.author)}</p>${B.chapters.map(c=>`<h2>${X(c.name)}</h2>${paras(c.text).map(p=>`<p>${X(p)}</p>`).join('')}`).join('')}</body></html>`;download(fname()+'.doc',new Blob(['\ufeff',h],{type:'application/msword'}))}
 /* EPUB = zip без сжатия */
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 function zip(files){const enc=new TextEncoder,parts=[],dir=[];let off=0;
