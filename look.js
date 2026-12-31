@@ -4,12 +4,13 @@
 const root=document.documentElement;
 const COLORS={light:['Светлая','#ffffff','#0b0b0c'],dark:['Тёмная','#161618','#f4f4f5'],red:['Красная','#4a0f18','#ff3b4e'],ocean:['Синяя','#0d2547','#4da3ff'],forest:['Изумруд','#0c3328','#35d39a'],violet:['Аметист','#2a1650','#a97bff'],paper:['Бумага','#efe6d3','#7a4a24']};
 const DARK=['dark','red','ocean','forest','violet'];
-const DEFAULTS={glass:'bar',vol:0,round:100,t:55,blur:26,shine:55,dim:15,wall:'none'};
+const DEFAULTS={glass:'bar',vol:0,round:100,t:55,blur:26,shine:55,dim:15,wall:'none',anim:matchMedia('(prefers-reduced-motion:reduce)').matches?'off':'full',flip:'page',speed:'mid'};
 const PRESETS={classic:['Классика','Как было: ровно и чисто',{glass:'bar',vol:0,round:100,wall:'none'}],
  glass:['Стекло','Прозрачно и с фоном',{glass:'on',vol:25,round:115,wall:'glow'}],
  volume:['Объём','Выпуклые кнопки, без стекла',{glass:'off',vol:80,round:110,wall:'none'}],
  both:['Стекло и объём','Всё сразу',{glass:'on',vol:65,round:120,wall:'glow'}]};
 const GLASS={on:'Везде',bar:'Только панель',off:'Выключено'};
+const ANIM={full:'Все',calm:'Спокойные',off:'Выключены'},FLIP={page:'Страница',slide:'Сдвиг',fade:'Растворение',none:'Без'},SPEED={fast:'Быстро',mid:'Обычно',slow:'Плавно'};
 const WALLS={none:'Без фона',glow:'Свечение',rocks:'Камни',photo:'Своё фото'};
 let L={},photo='';
 try{L=JSON.parse(localStorage.getItem('inkline-look'))||{}}catch{}
@@ -20,6 +21,7 @@ const color=()=>COLORS[L.color]?L.color:(S.theme=='dark'?'dark':'light');
 function apply(){const c=color(),s=root.style,glass=GLASS[val('glass')]?val('glass'):'bar';
  root.dataset.theme=c;root.dataset.look='';root.dataset.glass=glass;root.dataset.vol=val('vol')>0?'on':'off';root.dataset.round=val('round')!=100?'on':'off';
  let w=WALLS[val('wall')]?val('wall'):'none';if(w=='photo'&&!photo)w='none';root.dataset.wall=w;
+ root.dataset.anim=val('anim');root.dataset.flip=val('flip');s.setProperty('--sp',{fast:.6,mid:1,slow:1.7}[val('speed')]||1);
  s.setProperty('--v',val('vol')/100);s.setProperty('--r',val('round')/100);s.setProperty('--t',val('t'));s.setProperty('--blur',val('blur')+'px');s.setProperty('--shine',val('shine')/100);s.setProperty('--dim',val('dim')/100);
  if(w=='photo')s.setProperty('--wall',`url("${photo}")`);else s.removeProperty('--wall')}
 
@@ -37,6 +39,8 @@ ${glass=='off'?'':slide('t','Прозрачность',0,100)+slide('blur','Ра
 <div class="cap">Форма</div>${slide('vol','Объём',0,100)}${slide('round','Скругление',20,160)}
 <div class="cap">Фон</div>${seg('wall',WALLS)}${val('wall')=='none'?'':slide('dim','Затемнить фон',0,80)}
 ${val('wall')=='photo'?'<button data-photo style="margin-top:10px">Выбрать другое фото</button>':''}<input type="file" accept="image/*" id="lk-photo" hidden>
+<div class="cap">Анимации</div>${seg('anim',ANIM)}
+${val('anim')=='off'?'':`<label>Листание в режиме чтения</label>${seg('flip',FLIP)}<label>Скорость</label>${seg('speed',SPEED)}`}
 <div class="row"><button data-reset>Вернуть как было</button></div>`}
 function openLook(){const old=$('.ov.lookov .sh'),y=old?old.scrollTop:0;openSheet('Оформление',panelHtml());const o=$('.ov');o.classList.add('lookov');o.querySelector('.sh').scrollTop=y}
 function change(){keep();apply();window.dispatchEvent(new Event('resize'));glassRest()}
@@ -54,7 +58,8 @@ addEventListener('click',e=>{const t=e.target.closest('.lookov button');if(!t)re
  else if('photo'in d)return $('#lk-photo').click();
  else if('reset'in d)L={color:L.color};
  else return;
- change();openLook()},true);
+ const run=()=>{change();openLook()};
+ (d.preset||d.color)&&val('anim')!='off'&&document.startViewTransition?document.startViewTransition(run):run()},true);
 addEventListener('input',e=>{const t=e.target,k=t.dataset?.slide;if(!k)return;L[k]=+t.value;t.style.setProperty('--p',(t.value-t.min)/(t.max-t.min)*100+'%');change()});
 addEventListener('change',e=>{if(e.target.id=='lk-photo'&&e.target.files[0])setPhoto(e.target.files[0])});
 
@@ -62,7 +67,7 @@ addEventListener('change',e=>{if(e.target.id=='lk-photo'&&e.target.files[0])setP
 window.theme=openLook;
 function decorate(){apply();
  document.querySelectorAll('[onclick="theme()"]').forEach(b=>{b.innerHTML=ic('palette')+(b.closest('aside')?'<span>Оформление</span>':'');b.setAttribute('aria-label','Оформление')});
- if(view=='data'&&!$('#lk-card'))$('#main')?.insertAdjacentHTML('beforeend',`<div class="card" id="lk-card" style="margin-top:16px"><h2>Оформление</h2><p class="mut">Дизайн, цвет, стекло, объём и фон.</p><div class="row"><button class="pri" onclick="theme()">Настроить</button></div></div>`)}
+ if(view=='data'&&!$('#lk-card'))$('#main')?.insertAdjacentHTML('beforeend',`<div class="card" id="lk-card" style="margin-top:16px"><h2>Оформление</h2><p class="mut">Дизайн, цвет, стекло, объём, фон и анимации.</p><div class="row"><button class="pri" onclick="theme()">Настроить</button></div></div>`)}
 const renderLook=render;render=function(){renderLook.apply(this,arguments);decorate()};
 const introLook=intro;intro=function(){introLook.apply(this,arguments);apply()};
 apply();

@@ -1,4 +1,4 @@
-const C='inkline-v2',FILES=['./','index.html','Inkline.html','export.js','extra.js','look.js','vendor/rock.jpg','vendor/jspdf.umd.min.js','vendor/fonts.js','manifest.webmanifest','icon.png'];
+const C='inkline-v3',FILES=['./','index.html','Inkline.html','export.js','extra.js','look.js','anim.js','vendor/rock.jpg','vendor/jspdf.umd.min.js','vendor/fonts.js','manifest.webmanifest','icon.png'];
 self.oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(clients.claim());
 /* сначала сеть (свежая версия), без интернета — кэш */

@@ -63,9 +63,13 @@ async function readBook(ch){const b=B,P=await bookPages();if(B!==b)return;
   book.style.zoom=1;book.style.zoom=Math.min(stage.clientWidth/book.offsetWidth,stage.clientHeight/book.offsetHeight,1.4);
   info.textContent=ids.filter(i=>i>=0&&i<P.length).map(i=>i+1).join('–')+' из '+P.length;
   prev.disabled=ids[0]<=0;next.disabled=ids.at(-1)>=P.length-1};
- const turn=d=>{if((d<0?prev:next).disabled)return;page=two()?(page%2?page:page-1)+2*d:page+d;page=Math.max(0,Math.min(P.length-1,page));draw()};
+ const turn=d=>{if((d<0?prev:next).disabled)return;page=two()?(page%2?page:page-1)+2*d:page+d;page=Math.max(0,Math.min(P.length-1,page));flip(d,draw)};
+ const flip=(d,f)=>window.flipPages?flipPages(book,d,f):f();
+ /* колесо мыши, тачпад и нажатие по краям страницы тоже листают */
+ let spun=0;stage.onwheel=e=>{e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<12||Date.now()-spun<450)return;spun=Date.now();turn(d>0?1:-1)};
+ stage.onclick=e=>{const r=book.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x>.7)turn(1);else if(x<.3)turn(-1)};
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);close.onclick=closeSheet;
- sel.onchange=()=>{if(sel.value!==''){page=pageOf(+sel.value);draw()}};
+ sel.onchange=()=>{if(sel.value!==''){const n=pageOf(+sel.value),d=Math.sign(n-page);page=n;d?flip(d,draw):draw()}};
  o.tabIndex=-1;o.focus();o.onkeydown=e=>{if(e.key=='ArrowLeft')turn(-1);if(e.key=='ArrowRight')turn(1);if(e.key=='Escape')closeSheet()};
  let x;stage.ontouchstart=e=>x=e.touches[0].clientX;stage.ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)turn(d<0?1:-1)};
  addEventListener('resize',draw);draw()}
